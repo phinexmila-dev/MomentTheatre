@@ -1,9 +1,9 @@
-import { parsePhoneReport, serializePhone, resolveMessageStickers, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.0';
-import { extractTitle } from './story-title.js?v=1.4.0';
-import { cleanHtml, htmlIssue } from './html-work.js?v=1.4.0';
-import { parsePhone } from './reader.js?v=1.4.0';
-import { buildMessages } from './prompt.js?v=1.4.0';
-import { stripDefaultFilters } from './preset-regex.js?v=1.4.0';
+import { parsePhoneReport, serializePhone, resolveMessageStickers, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.1';
+import { extractTitle } from './story-title.js?v=1.4.1';
+import { cleanHtml, htmlIssue } from './html-work.js?v=1.4.1';
+import { parsePhone } from './reader.js?v=1.4.1';
+import { buildMessages } from './prompt.js?v=1.4.1';
+import { stripDefaultFilters } from './preset-regex.js?v=1.4.1';
 
 export function stripNonStoryBlocks(text, customThinkTags = '') {
   return stripDefaultFilters(text, customThinkTags)

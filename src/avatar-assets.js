@@ -1,4 +1,4 @@
-import { sha256 } from './sync-integrity.js?v=1.4.0';
+import { sha256 } from './sync-integrity.js?v=1.4.1';
 
 // Storage/transport boundary only. Readers and legacy checksums still see the
 // original complete appearance, so old chapter snapshots never change style.

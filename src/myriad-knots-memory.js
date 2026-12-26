@@ -46,6 +46,7 @@ function formatCseEntries(entries, limit = 6) {
 
 function formatFloors(floors, maxFloors = MAX_SUMMARY_FLOORS) {
   if (!Array.isArray(floors) || !floors.length) return { text: '', count: 0 };
+  if (maxFloors === 0) return { text: '', count: 0 };
   const valid = floors
     .filter(f => f && normalizeText(f.summary))
     .sort((a, b) => {
@@ -54,7 +55,7 @@ function formatFloors(floors, maxFloors = MAX_SUMMARY_FLOORS) {
       if (ai !== bi) return ai - bi;
       return (Number(a.assistantSeq) || 0) - (Number(b.assistantSeq) || 0);
     });
-  const picked = maxFloors > 0 ? valid.slice(-maxFloors) : valid;
+  const picked = Number.isFinite(maxFloors) && maxFloors > 0 ? valid.slice(-maxFloors) : valid;
   const lines = picked.map(f => {
     const label = Number.isInteger(f.messageIndex)
       ? `第${f.messageIndex}楼`
@@ -111,7 +112,15 @@ function formatPeople(peopleItems, maxPeople = MAX_PEOPLE) {
   return { text: lines.join('\n'), count: lines.length };
 }
 
-function collectMyriadKnotsParts(api) {
+function normalizeSummaryLimit(value) {
+  if (value === null || value === undefined || value === '') return MAX_SUMMARY_FLOORS;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return MAX_SUMMARY_FLOORS;
+  return Math.max(0, Math.floor(n));
+}
+
+function collectMyriadKnotsParts(api, options = {}) {
+  const maxSummaryFloors = normalizeSummaryLimit(options.maxSummaryFloors);
   const status = api.getStatus?.();
   if (!status || status.status !== 'ready') {
     return { status: status?.status || 'not-ready', identity: status?.identity || null, hasData: false };
@@ -153,7 +162,7 @@ function collectMyriadKnotsParts(api) {
   if (prequelText) sections.push('【前情】\n' + bounded(prequelText, MAX_SECTION_CHARS));
   if (recallText) sections.push('【本轮相关召回】\n' + bounded(recallText, MAX_SECTION_CHARS));
 
-  const floorsRes = snapshot ? formatFloors(snapshot.memory?.floors) : { text: '', count: 0 };
+  const floorsRes = snapshot ? formatFloors(snapshot.memory?.floors, maxSummaryFloors) : { text: '', count: 0 };
   if (floorsRes.text) sections.push('【近期楼层摘要】\n' + bounded(floorsRes.text, MAX_SECTION_CHARS));
 
   const cseRes = snapshot ? formatCse(snapshot.cse?.currentSubjects) : { text: '', count: 0 };
@@ -175,11 +184,11 @@ function collectMyriadKnotsParts(api) {
   };
 }
 
-export function readMyriadKnotsMemory(root = globalThis) {
+export function readMyriadKnotsMemory(root = globalThis, options = {}) {
   try {
     const api = resolveMyriadKnotsApi(root);
     if (!api || typeof api.getStatus !== 'function') return null;
-    const collected = collectMyriadKnotsParts(api);
+    const collected = collectMyriadKnotsParts(api, options);
     if (collected.status !== 'ready' || !collected.hasData) return null;
     return {
       role: 'system',
@@ -191,7 +200,7 @@ export function readMyriadKnotsMemory(root = globalThis) {
   }
 }
 
-export function inspectMyriadKnotsStatus(root = globalThis) {
+export function inspectMyriadKnotsStatus(root = globalThis, options = {}) {
   try {
     const api = resolveMyriadKnotsApi(root);
     if (!api) {
@@ -200,7 +209,7 @@ export function inspectMyriadKnotsStatus(root = globalThis) {
     if (typeof api.getStatus !== 'function') {
       return { available: true, ready: false, text: '检测到千千结，但缺少 getStatus 公开接口' };
     }
-    const collected = collectMyriadKnotsParts(api);
+    const collected = collectMyriadKnotsParts(api, options);
     if (collected.status === 'disabled') {
       return { available: true, ready: false, text: '已检测到千千结（当前已关闭）' };
     }

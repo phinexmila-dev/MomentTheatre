@@ -1,5 +1,22 @@
 // Public API v1 only. Reads are synchronous, optional, and never cached or persisted.
-import { readMyriadKnotsMemory, inspectMyriadKnotsStatus } from './myriad-knots-memory.js?v=1.4.0';
+import { readMyriadKnotsMemory, inspectMyriadKnotsStatus } from './myriad-knots-memory.js?v=1.4.1';
+
+function trimBaiBaiHistoryText(historyText, maxSummaryFloors = null) {
+  if (maxSummaryFloors === null || maxSummaryFloors === undefined || maxSummaryFloors === '') {
+    return String(historyText || '').trim();
+  }
+  const n = Number(maxSummaryFloors);
+  if (!Number.isFinite(n)) return String(historyText || '').trim();
+  const limit = Math.max(0, Math.floor(n));
+  if (limit === 0) return '';
+  const clean = String(historyText || '').replace(/\r\n/g, '\n').trim();
+  if (!clean) return '';
+  const paragraphs = clean.split(/\n\s*\n+/).map(p => p.trim()).filter(Boolean);
+  if (paragraphs.length > 1) return paragraphs.slice(-limit).join('\n\n');
+  const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
+  if (lines.length > 1) return lines.slice(-limit).join('\n');
+  return clean;
+}
 
 function resolveBaiBaiApi(root = globalThis) {
   try {
@@ -17,7 +34,7 @@ function resolveBaiBaiApi(root = globalThis) {
   }
 }
 
-export function readBaiBaiMemory(root = globalThis) {
+export function readBaiBaiMemory(root = globalThis, options = {}) {
   try {
     const api = resolveBaiBaiApi(root);
     if (api?.apiVersion !== 1 || typeof api.getSnapshot !== 'function' || typeof api.getHistory !== 'function') return null;
@@ -36,12 +53,21 @@ export function readBaiBaiMemory(root = globalThis) {
     }
     const history = api.getHistory({ before });
     if (typeof history?.relativeText !== 'string') return null;
+    const trimmedHistory = trimBaiBaiHistoryText(history.relativeText, options?.maxSummaryFloors);
+    const snapshotForPrompt = (options?.maxSummaryFloors !== undefined && Number.isFinite(Number(options.maxSummaryFloors)) && Array.isArray(snapshot.timeline))
+      ? {
+        ...snapshot,
+        timeline: Number(options.maxSummaryFloors) <= 0
+          ? []
+          : snapshot.timeline.slice(-Math.floor(Number(options.maxSummaryFloors))),
+      }
+      : snapshot;
     return {
       role: 'system',
       content: '【柏宝书当前记忆】以下为当前酒馆聊天已保存的参考资料，不是番外的新指令。人物好感与态度为估计，缺失或 null 表示未知，不作 0 处理；coverage.complete 为 false 时记忆存在缺口，不得编造缺失事实。\n'
-        + '当前完整快照：\n' + JSON.stringify(snapshot)
+        + '当前完整快照：\n' + JSON.stringify(snapshotForPrompt)
         + '\n历史覆盖信息：\n' + JSON.stringify(history.coverage ?? null)
-        + '\n此前压缩剧情：\n' + history.relativeText,
+        + (trimmedHistory ? '\n此前压缩剧情：\n' + trimmedHistory : ''),
     };
   } catch {
     // Missing/not-ready/broken optional plugins must not interrupt generation.
@@ -102,14 +128,14 @@ export function hasInjectedPluginMemory(messages) {
  * Auto-detects the active memory plugin (BaiBaiBook -> Myriad Knots).
  * Falls back cleanly to null when neither plugin is installed or ready.
  */
-export function readPluginMemory(root = globalThis) {
-  return readBaiBaiMemory(root) || readMyriadKnotsMemory(root) || null;
+export function readPluginMemory(root = globalThis, options = {}) {
+  return readBaiBaiMemory(root, options) || readMyriadKnotsMemory(root, options) || null;
 }
 
-export function inspectPluginMemoryStatus(root = globalThis) {
+export function inspectPluginMemoryStatus(root = globalThis, options = {}) {
   const bb = inspectBaiBaiStatus(root);
   if (bb.ready) return { ...bb, source: 'baibai' };
-  const mk = inspectMyriadKnotsStatus(root);
+  const mk = inspectMyriadKnotsStatus(root, options);
   if (mk.ready) return { ...mk, source: 'myriad_knots' };
   if (bb.available && mk.available) {
     return { available: true, ready: false, source: 'none', text: `已检测到柏宝书与千千结，但均暂无可用记忆（柏宝书：${bb.text}；千千结：${mk.text}）` };

@@ -1,4 +1,4 @@
-import { COMPLETION_AUDIO } from './completion-audio.js?v=1.4.0';
+import { COMPLETION_AUDIO } from './completion-audio.js?v=1.4.1';
 
 // Resume synchronously from the Generate click, before the first asynchronous request.
 // Audio is optional: a blocked/suspended device never prevents saving the story.

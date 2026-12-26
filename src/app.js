@@ -1,43 +1,43 @@
-import { readStickerFiles, localStickerUrl } from './sticker-files.js?v=1.4.0';
-import { phoneAppearance, avatarUrl, avatarFile, checkAvatarImage } from './phone-appearance.js?v=1.4.0';
-import { libraryBackup, restoreLibraryBackup } from './library-backup.js?v=1.4.0';
-import { limitDraftStories } from './draft-retention.js?v=1.4.0';
-import { readerFullscreen, readingIcon } from './reader-fullscreen.js?v=1.4.0';
-import { USER_AVATAR, CHAR_AVATAR } from './avatar-data.js?v=1.4.0';
-import { installLauncherStyle } from './launcher.js?v=1.4.0';
-import { completionSound } from './completion-sound.js?v=1.4.0';
-import { filterScripts, newScriptDraft, saveScriptDraft, scriptModeLabel, scriptToPrompt, parseTags, parseScriptImport, prepareScriptImport, formatScriptExport } from './scripts.js?v=1.4.0';
-import { migrateStickerCatalogue } from './default-stickers.js?v=1.4.0';
-import { htmlFilterRules } from './html-filters.js?v=1.4.0';
-import { probeConnection } from './connection-test.js?v=1.4.0';
-import { LibrarySync, sharedState, applyShared, equalSync } from './library-sync.js?v=1.4.0';
-import { AutoSync } from './auto-sync.js?v=1.4.0';
-import { readerToken } from './regex-card.js?v=1.4.0';
-import { syncCharacterBooks } from './character-sources.js?v=1.4.0';
-import { ReaderAssets } from './reader-assets.js?v=1.4.0';
-import { defaultRegexSelection, selectedRegexRules, extractThinkingBlocks, parseThinkTagList } from './preset-regex.js?v=1.4.0';
-import { generateTitle } from './story-title.js?v=1.4.0';
-import { parsePhoneReport, serializePhone, safeStickerUrl, editablePhoneText, savePhoneEdit, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.0';
-import { PROSE_PREVIEW_TITLE, PROSE_PREVIEW_CONTENT } from './theme-preview.js?v=1.4.0';
-import { VERSION, modeLabel, clone, id, newStory, appendChapter, snapshotChapterSwipe, invalidateSummaries, removeCategory, filterStories } from './model.js?v=1.4.0';
-import { LibraryStore } from './storage.js?v=1.4.0';
-import { BUILTIN_THEMES, validateTheme, resolveTheme, captureReadingTheme, resolveChapterTheme, removeImportedTheme } from './themes.js?v=1.4.0';
-import { renderReader, buildTypographyCss } from './reader.js?v=1.4.0';
-import { proseDiagnosticText, originalProse } from './prose-diagnostics.js?v=1.4.0';
-import { cleanHtml, htmlIssue, htmlDocument, HTML_SANDBOX } from './html-work.js?v=1.4.0';
-import { PHONE_EXAMPLES } from './phone-examples.js?v=1.4.0';
-import { phoneIcon } from './phone-assets.js?v=1.4.0';
-import { generateChapter, ensureSummaries, contentLength } from './generation.js?v=1.4.0';
-import { buildMessages } from './prompt.js?v=1.4.0';
+import { readStickerFiles, localStickerUrl } from './sticker-files.js?v=1.4.1';
+import { phoneAppearance, avatarUrl, avatarFile, checkAvatarImage } from './phone-appearance.js?v=1.4.1';
+import { libraryBackup, restoreLibraryBackup } from './library-backup.js?v=1.4.1';
+import { limitDraftStories } from './draft-retention.js?v=1.4.1';
+import { readerFullscreen, readingIcon } from './reader-fullscreen.js?v=1.4.1';
+import { USER_AVATAR, CHAR_AVATAR } from './avatar-data.js?v=1.4.1';
+import { installLauncherStyle } from './launcher.js?v=1.4.1';
+import { completionSound } from './completion-sound.js?v=1.4.1';
+import { filterScripts, newScriptDraft, saveScriptDraft, scriptModeLabel, scriptToPrompt, parseTags, parseScriptImport, prepareScriptImport, formatScriptExport } from './scripts.js?v=1.4.1';
+import { migrateStickerCatalogue } from './default-stickers.js?v=1.4.1';
+import { htmlFilterRules } from './html-filters.js?v=1.4.1';
+import { probeConnection } from './connection-test.js?v=1.4.1';
+import { LibrarySync, sharedState, applyShared, equalSync } from './library-sync.js?v=1.4.1';
+import { AutoSync } from './auto-sync.js?v=1.4.1';
+import { readerToken } from './regex-card.js?v=1.4.1';
+import { syncCharacterBooks } from './character-sources.js?v=1.4.1';
+import { ReaderAssets } from './reader-assets.js?v=1.4.1';
+import { defaultRegexSelection, selectedRegexRules, extractThinkingBlocks, parseThinkTagList } from './preset-regex.js?v=1.4.1';
+import { generateTitle } from './story-title.js?v=1.4.1';
+import { parsePhoneReport, serializePhone, safeStickerUrl, editablePhoneText, savePhoneEdit, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.1';
+import { PROSE_PREVIEW_TITLE, PROSE_PREVIEW_CONTENT } from './theme-preview.js?v=1.4.1';
+import { VERSION, modeLabel, clone, id, newStory, appendChapter, snapshotChapterSwipe, invalidateSummaries, removeCategory, filterStories } from './model.js?v=1.4.1';
+import { LibraryStore } from './storage.js?v=1.4.1';
+import { BUILTIN_THEMES, validateTheme, resolveTheme, captureReadingTheme, resolveChapterTheme, removeImportedTheme } from './themes.js?v=1.4.1';
+import { renderReader, buildTypographyCss } from './reader.js?v=1.4.1';
+import { proseDiagnosticText, originalProse } from './prose-diagnostics.js?v=1.4.1';
+import { cleanHtml, htmlIssue, htmlDocument, HTML_SANDBOX } from './html-work.js?v=1.4.1';
+import { PHONE_EXAMPLES } from './phone-examples.js?v=1.4.1';
+import { phoneIcon } from './phone-assets.js?v=1.4.1';
+import { generateChapter, ensureSummaries, contentLength } from './generation.js?v=1.4.1';
+import { buildMessages } from './prompt.js?v=1.4.1';
 import {
   getAutoRetryLogs,
   clearAutoRetryLogs,
   getAutoRetryRuntimeState,
   forceStopAutoRetry,
-} from './auto-retry.js?v=1.4.0';
-import { errorRecord } from './errors.js?v=1.4.0';
-import { categoryFiles, makeZip, download } from './archive.js?v=1.4.0';
-import { canExportText, storyHtmlFile, storyTextFile } from './story-export.js?v=1.4.0';
+} from './auto-retry.js?v=1.4.1';
+import { errorRecord } from './errors.js?v=1.4.1';
+import { categoryFiles, makeZip, download } from './archive.js?v=1.4.1';
+import { canExportText, storyHtmlFile, storyTextFile } from './story-export.js?v=1.4.1';
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -96,7 +96,7 @@ function windowIcon(kind) {
 export async function mount(host, { preview = false, stylesheet = null } = {}) {
   const previous = document.getElementById('shunxi-extension-root');
   if (previous) {
-    if (previous.dataset.version === '1.4.0') return;
+    if (previous.dataset.version === '1.4.1') return;
     try { previous.remove(); } catch {}
   }
   let store = null, state = null, ready = false, loading = null, startupError = null;
@@ -124,7 +124,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
     if (!readingWarnings.has(warning)) { readingWarnings.add(warning); report(new Error(warning), '正文正则'); }
   };
   const readerAssets = new ReaderAssets(), panes = new Map();
-  const root = el('div', { id: 'shunxi-extension-root', 'data-theme': 'day', 'data-version': '1.4.0' });
+  const root = el('div', { id: 'shunxi-extension-root', 'data-theme': 'day', 'data-version': '1.4.1' });
   const shadow = root.attachShadow({ mode: 'open' });
   // This small shell must work even when the main stylesheet or library cannot load.
   const startupStyle = el('style', {}, ':host{font:14px/1.7 system-ui;color:#282724}.shell{box-sizing:border-box;position:fixed;inset:0;width:min(960px,96vw);height:min(820px,94dvh);margin:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 20px calc(18px + env(safe-area-inset-bottom,0px));border:0;background:#faf9f6;color:#282724;overflow:auto}.shell::backdrop{background:#0005}.topbar,.window-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:8px}.mark,.window-icon{display:inline-block;width:24px}.workspace{padding-top:24px}.startup-message{white-space:pre-wrap;overflow-wrap:anywhere}.startup-page button{padding:8px 20px}button{cursor:pointer}.tabs:empty{display:none}');
@@ -2076,7 +2076,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
       });
       const builtWarnings = Array.isArray(msgs.warnings) ? [...msgs.warnings] : [];
       if (s.readBaiBaiMemory !== false) {
-        const bbMem = host.readBaiBaiMemory?.() || null;
+        const bbMem = host.readBaiBaiMemory?.({ maxSummaryFloors: s.memorySummaryFloors ?? 25 }) || null;
         if (bbMem) {
           msgs = [bbMem, ...msgs];
           if (builtWarnings.length) msgs.warnings = builtWarnings;
@@ -2362,7 +2362,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
       const file = e.target.files?.[0]; if (!file) return;
       const incoming = limitDraftStories(await restoreLibraryBackup(file)); incoming.themes = incoming.themes.map(validateTheme);
       // Restoring a different device's backup must never opt this device in.
-      for (const k of ['autoSync', 'autoTopUp', 'autoSummary', 'readBaiBaiMemory', 'thinkTags', 'readerFontSize', 'readerLineHeight', 'autoRetryEnabled', 'autoRetryMaxCount', 'autoRetryMinLength', 'autoRetryDelay', 'autoRetryTimeout', 'autoRetryTailEnabled', 'autoRetryTailPattern', 'autoRetryMainChat']) {
+      for (const k of ['autoSync', 'autoTopUp', 'autoSummary', 'readBaiBaiMemory', 'memorySummaryFloors', 'thinkTags', 'readerFontSize', 'readerLineHeight', 'autoRetryEnabled', 'autoRetryMaxCount', 'autoRetryMinLength', 'autoRetryDelay', 'autoRetryTimeout', 'autoRetryTailEnabled', 'autoRetryTailPattern', 'autoRetryMainChat']) {
         if (Object.hasOwn(state.settings, k)) incoming.settings[k] = state.settings[k];
         else delete incoming.settings[k];
       }
@@ -2380,14 +2380,34 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
         el('div', { class: 'context-row' }, el('label', { class: 'check-row' }, el('input', { type: 'checkbox', checked: s.readContext, onChange: e => { update('readContext', e.target.checked); render(); } }), '读取正文上下文'),
           el('input', { type: 'number', min: 1, max: 100000, value: s.contextCount, disabled: !s.readContext, 'aria-label': '读取最近消息数', onChange: e => { update('contextCount', Math.min(100000, Math.max(1, Math.floor(Number(e.target.value)) || 10))); e.target.value = s.contextCount; } }), el('small', {}, '条（无字符上限，正文生成中也可直接读取并生成番外）')),
         (() => {
-          const bbInfo = host.inspectBaiBaiStatus?.() || { available: false, ready: false, text: '生成时自动检测柏宝书（STBaiBaiBook）或千千结（qqj_v3_public_bridge_v1）' };
+          const summaryFloors = s.memorySummaryFloors ?? 25;
+          const bbInfo = host.inspectBaiBaiStatus?.({ maxSummaryFloors: summaryFloors }) || { available: false, ready: false, text: '生成时自动检测柏宝书（STBaiBaiBook）或千千结（qqj_v3_public_bridge_v1）' };
           return el('div', { class: 'context-row', style: 'margin-top:6px' },
             el('label', { class: 'check-row' }, el('input', {
               type: 'checkbox',
               checked: s.readBaiBaiMemory !== false,
               onChange: e => { update('readBaiBaiMemory', e.target.checked); render(); },
             }), '自动读取记忆插件（柏宝书 / 千千结）'),
-            el('small', {}, s.readBaiBaiMemory === false ? '已关闭自动读取插件记忆' : bbInfo.text)
+            el('label', { style: 'display:inline-flex;align-items:center;gap:4px' },
+              '最近',
+              el('input', {
+                type: 'number',
+                min: 0,
+                max: 100000,
+                value: summaryFloors,
+                disabled: s.readBaiBaiMemory === false,
+                'aria-label': '最近记忆摘要楼层数',
+                onChange: e => {
+                  const raw = e.target.value;
+                  const n = raw === '' ? 0 : Math.min(100000, Math.max(0, Math.floor(Number(raw) || 0)));
+                  update('memorySummaryFloors', n);
+                  e.target.value = n;
+                  render();
+                },
+              }),
+              '楼摘要'
+            ),
+            el('small', {}, s.readBaiBaiMemory === false ? '已关闭自动读取插件记忆' : `${bbInfo.text}（柏宝书与千千结共用此楼数，填 0 不附带摘要）`)
           );
         })()),
       el('section', { class: 'settings-group' }, el('h2', {}, '生成参数'),
@@ -2598,7 +2618,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
           const cssAbort = new AbortController();
           const cssTimer = setTimeout(() => cssAbort.abort(), 5000);
           try {
-            const response = await fetch(new URL('../style.css?v=1.4.0', import.meta.url), { signal: cssAbort.signal });
+            const response = await fetch(new URL('../style.css?v=1.4.1', import.meta.url), { signal: cssAbort.signal });
             if (!response.ok) throw new Error('瞬息样式文件加载失败，请检查扩展目录是否完整。');
             stylesheet = await response.text();
           } finally { clearTimeout(cssTimer); }

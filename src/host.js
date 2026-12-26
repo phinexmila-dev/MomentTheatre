@@ -1,15 +1,15 @@
-import { ServerLibrary } from './sync-remote.js?v=1.4.0';
-import { clone, id } from './model.js?v=1.4.0';
-import { mountExtensionPanel } from './extension-panel.js?v=1.4.0';
-import { mountWandEntry } from './wand-entry.js?v=1.4.0';
-import { normalizeRegexRules, stripDefaultFilters } from './preset-regex.js?v=1.4.0';
+import { ServerLibrary } from './sync-remote.js?v=1.4.1';
+import { clone, id } from './model.js?v=1.4.1';
+import { mountExtensionPanel } from './extension-panel.js?v=1.4.1';
+import { mountWandEntry } from './wand-entry.js?v=1.4.1';
+import { normalizeRegexRules, stripDefaultFilters } from './preset-regex.js?v=1.4.1';
 import {
   readBaiBaiMemory,
   inspectBaiBaiStatus,
   readPluginMemory,
   inspectPluginMemoryStatus,
   hasInjectedPluginMemory,
-} from './baibai-memory.js?v=1.4.0';
+} from './baibai-memory.js?v=1.4.1';
 import {
   executeWithAutoRetry,
   createMainChatAutoRetryBridge,
@@ -17,7 +17,7 @@ import {
   clearAutoRetryLogs,
   getAutoRetryRuntimeState,
   forceStopAutoRetry,
-} from './auto-retry.js?v=1.4.0';
+} from './auto-retry.js?v=1.4.1';
 
 export function normalizeEndpoint(value) {
   let url;
@@ -146,11 +146,11 @@ export class TavernHost {
       try { cb(this.promptLogs); } catch {}
     }
   }
-  readBaiBaiMemory() {
-    return readPluginMemory();
+  readBaiBaiMemory(options = {}) {
+    return readPluginMemory(globalThis, options);
   }
-  inspectBaiBaiStatus() {
-    return inspectPluginMemoryStatus();
+  inspectBaiBaiStatus(options = {}) {
+    return inspectPluginMemoryStatus(globalThis, options);
   }
   getAutoRetryState(settings = this.latestSettings) {
     return getAutoRetryRuntimeState(settings);
@@ -336,7 +336,7 @@ export class TavernHost {
     const effMaxTokens = Number(settings?.maxTokens) === 60000 ? 32768 : (Number(settings?.maxTokens) || 32768);
     const originalWarnings = Array.isArray(messages?.warnings) ? [...messages.warnings] : [];
     const memory = (!isConnectionTest && settings?.readBaiBaiMemory !== false && !hasInjectedPluginMemory(messages))
-      ? readPluginMemory()
+      ? readPluginMemory(globalThis, { maxSummaryFloors: settings?.memorySummaryFloors })
       : null;
     if (memory) {
       messages = [memory, ...messages];

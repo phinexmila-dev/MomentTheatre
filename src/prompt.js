@@ -1,8 +1,8 @@
-import { phonePrompt, parsePhoneReport, serializePhone } from './phone-format.js?v=1.4.0';
-import { HTML_PROMPT } from './html-work.js?v=1.4.0';
-import { expandPrompt, macroContext } from './prompt-macros.js?v=1.4.0';
-import { shouldTrigger, promptRole, injectHistory } from './prompt-injection.js?v=1.4.0';
-import { stripDefaultFilters, applyPromptRegex } from './preset-regex.js?v=1.4.0';
+import { phonePrompt, parsePhoneReport, serializePhone } from './phone-format.js?v=1.4.1';
+import { HTML_PROMPT } from './html-work.js?v=1.4.1';
+import { expandPrompt, macroContext } from './prompt-macros.js?v=1.4.1';
+import { shouldTrigger, promptRole, injectHistory } from './prompt-injection.js?v=1.4.1';
+import { stripDefaultFilters, applyPromptRegex } from './preset-regex.js?v=1.4.1';
 
 const string = value => typeof value === 'string' ? value : '';
 

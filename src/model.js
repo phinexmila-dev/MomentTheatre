@@ -1,13 +1,13 @@
-import { recoverStoryTitle } from './story-title.js?v=1.4.0';
-import { phoneAppearance as normalizePhoneAppearance } from './phone-appearance.js?v=1.4.0';
-import { normalizeStickers } from './phone-format.js?v=1.4.0';
-import { DEFAULT_STICKERS } from './default-stickers.js?v=1.4.0';
-import { normalizeRegexRules } from './preset-regex.js?v=1.4.0';
-import { captureReadingTheme, resolveTheme, resolveLegacyTheme, validateTheme, BUILTIN_THEMES, THEME_ALIASES, RETIRED_THEME_IDS } from './themes.js?v=1.4.0';
+import { recoverStoryTitle } from './story-title.js?v=1.4.1';
+import { phoneAppearance as normalizePhoneAppearance } from './phone-appearance.js?v=1.4.1';
+import { normalizeStickers } from './phone-format.js?v=1.4.1';
+import { DEFAULT_STICKERS } from './default-stickers.js?v=1.4.1';
+import { normalizeRegexRules } from './preset-regex.js?v=1.4.1';
+import { captureReadingTheme, resolveTheme, resolveLegacyTheme, validateTheme, BUILTIN_THEMES, THEME_ALIASES, RETIRED_THEME_IDS } from './themes.js?v=1.4.1';
 
-import { createId } from './id.js?v=1.4.0';
+import { createId } from './id.js?v=1.4.1';
 
-export const VERSION = '1.4.0';
+export const VERSION = '1.4.1';
 export const DEFAULT_THINK_TAGS = 'think, thinking, cot, chain_of_thought, thought, antthinking';
 export const normalizeMode = mode => ['prose', 'phone', 'html'].includes(mode) ? mode : 'prose';
 export const modeLabel = mode => ({ prose: '正文', phone: '小手机', html: 'HTML' }[mode] || '正文');
@@ -92,6 +92,7 @@ export function normalizeState(raw) {
   if (Object.hasOwn(s, 'autoTopUp')) state.settings.autoTopUp = s.autoTopUp === true;
   if (Object.hasOwn(s, 'autoSummary')) state.settings.autoSummary = s.autoSummary === true;
   if (Object.hasOwn(s, 'readBaiBaiMemory')) state.settings.readBaiBaiMemory = s.readBaiBaiMemory !== false;
+  if (Object.hasOwn(s, 'memorySummaryFloors')) state.settings.memorySummaryFloors = clamp(s.memorySummaryFloors, 0, 100000, 25);
   if (Object.hasOwn(s, 'thinkTags')) state.settings.thinkTags = text(s.thinkTags, 500);
   if (Object.hasOwn(s, 'readerFontSize')) state.settings.readerFontSize = clamp(s.readerFontSize, 12, 26, 14);
   if (Object.hasOwn(s, 'readerLineHeight')) state.settings.readerLineHeight = Math.round(clamp(s.readerLineHeight, 1.3, 2.6, 1.8) * 100) / 100;
