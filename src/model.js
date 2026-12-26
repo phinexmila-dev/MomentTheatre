@@ -1,13 +1,13 @@
-import { recoverStoryTitle } from './story-title.js?v=1.4.1';
-import { phoneAppearance as normalizePhoneAppearance } from './phone-appearance.js?v=1.4.1';
-import { normalizeStickers } from './phone-format.js?v=1.4.1';
-import { DEFAULT_STICKERS } from './default-stickers.js?v=1.4.1';
-import { normalizeRegexRules } from './preset-regex.js?v=1.4.1';
-import { captureReadingTheme, resolveTheme, resolveLegacyTheme, validateTheme, BUILTIN_THEMES, THEME_ALIASES, RETIRED_THEME_IDS } from './themes.js?v=1.4.1';
+import { recoverStoryTitle } from './story-title.js?v=1.4.2';
+import { phoneAppearance as normalizePhoneAppearance } from './phone-appearance.js?v=1.4.2';
+import { normalizeStickers } from './phone-format.js?v=1.4.2';
+import { DEFAULT_STICKERS } from './default-stickers.js?v=1.4.2';
+import { normalizeRegexRules } from './preset-regex.js?v=1.4.2';
+import { captureReadingTheme, resolveTheme, resolveLegacyTheme, validateTheme, BUILTIN_THEMES, THEME_ALIASES, RETIRED_THEME_IDS } from './themes.js?v=1.4.2';
 
-import { createId } from './id.js?v=1.4.1';
+import { createId } from './id.js?v=1.4.2';
 
-export const VERSION = '1.4.1';
+export const VERSION = '1.4.2';
 export const DEFAULT_THINK_TAGS = 'think, thinking, cot, chain_of_thought, thought, antthinking';
 export const normalizeMode = mode => ['prose', 'phone', 'html'].includes(mode) ? mode : 'prose';
 export const modeLabel = mode => ({ prose: '正文', phone: '小手机', html: 'HTML' }[mode] || '正文');
@@ -29,7 +29,7 @@ export function emptyState() {
 export function newStory({ title, prompt, mode, themeId, snapshot }) {
   return { id: id(), title: text(title, 120) || '未命名番外', prompt: text(prompt), mode: normalizeMode(mode),
     themeId, snapshot: clone(snapshot), chapters: [], categoryIds: [], tags: [], saved: false,
-    continuationDraft: '', continuationMode: mode === 'html' ? '' : normalizeMode(mode), summaries: [], createdAt: Date.now(), updatedAt: Date.now() };
+    continuationDraft: '', continuationMode: normalizeMode(mode), summaries: [], createdAt: Date.now(), updatedAt: Date.now() };
 }
 export function snapshotChapterSwipe(chapter) {
   return {
@@ -44,7 +44,7 @@ export function snapshotChapterSwipe(chapter) {
 }
 export function appendChapter(story, { content, instruction = '', subtitle = '', complete = true, mode = story.mode, themeId = story.themeId, readingTheme = null, phoneAppearance, stickerSnapshot = [], wordCount = 0, targetWords = 0, messageCount = 0, targetMessages = 0, sourceContent = '', readingRegex = [], swipes = null, swipeIndex = 0 }) {
   if (!text(content).trim()) throw new Error('没有可保存的生成内容。');
-  if ((story.mode === 'html' || mode === 'html') && (story.mode !== 'html' || mode !== 'html' || story.chapters.length)) throw new Error('HTML 作品独立保存，不支持续写或混合章节。');
+  if ((story.mode === 'html' || mode === 'html') && (story.mode !== 'html' || mode !== 'html')) throw new Error('HTML 作品不支持与正文或小手机混合章节。');
   const last = story.chapters.at(-1);
   if (last && !last.complete) {
     if (text(last.content).trim()) last.complete = true;
@@ -60,7 +60,7 @@ export function appendChapter(story, { content, instruction = '', subtitle = '',
     ...(mode === 'phone' && phoneAppearance !== undefined ? { phoneAppearance: normalizePhoneAppearance(phoneAppearance) } : {}),
     wordCount, targetWords, messageCount, targetMessages, createdAt: Date.now(),
   });
-  story.continuationMode = mode === 'html' ? '' : mode;
+  story.continuationMode = mode;
   story.updatedAt = Date.now();
   return story;
 }
@@ -189,11 +189,11 @@ export function normalizeState(raw) {
       };
     });
     assert(new Set(chapters.map(c => c.id)).size === chapters.length, '章节标识重复。');
-    assert(s.mode === 'html' ? chapters.length <= 1 && chapters.every(c => c.mode === 'html') : chapters.every(c => c.mode !== 'html'), 'HTML 作品需独立保存，不支持续写或混合章节。');
+    assert(s.mode === 'html' ? chapters.every(c => c.mode === 'html') : chapters.every(c => c.mode !== 'html'), 'HTML 作品不支持与正文或小手机混合章节。');
     return { id: key, title: text(s.title, 120) || '未命名番外', prompt: text(s.prompt), mode: normalizeMode(s.mode),
       themeId: text(s.themeId, 100), snapshot: s.snapshot && typeof s.snapshot === 'object' ? clone(s.snapshot) : null,
       chapters, categoryIds: strings(s.categoryIds).filter(c => categoryIds.has(c)), tags: strings(s.tags, 100), saved: s.saved === true, syncConflict: s.syncConflict === true,
-      continuationDraft: s.mode === 'html' ? '' : text(s.continuationDraft), continuationMode: s.mode === 'html' ? '' : (s.continuationMode || chapters.at(-1)?.mode || s.mode) === 'phone' ? 'phone' : 'prose',
+      continuationDraft: text(s.continuationDraft), continuationMode: s.mode === 'html' ? 'html' : (s.continuationMode || chapters.at(-1)?.mode || s.mode) === 'phone' ? 'phone' : 'prose',
       summaries: list(s.summaries ?? [], 200, '剧情总结').filter(x => Number.isInteger(x.through) && x.through > 0 && x.through <= chapters.length && x.through % 10 === 0).map(x => ({ through: x.through, content: text(x.content, 2000) })),
       createdAt: Number(s.createdAt) || Date.now(), updatedAt: Number(s.updatedAt) || Date.now() };
   });

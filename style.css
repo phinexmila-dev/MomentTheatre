@@ -188,3 +188,95 @@ button:hover{background:transparent}.primary:hover{background:var(--ink);opacity
 .prompt-viewer-auto input{margin:0;accent-color:var(--ink)}
 .prompt-viewer-log-row{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .prompt-viewer-log-row[hidden]{display:none}
+
+/* 1.4.2: Mobile reading & touch UX optimizations */
+.reader-actions,
+.chapter-buttons {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--line) 65%, transparent) transparent;
+}
+.reader-actions::-webkit-scrollbar,
+.chapter-buttons::-webkit-scrollbar {
+  height: 3px;
+}
+.reader-actions::-webkit-scrollbar-track,
+.chapter-buttons::-webkit-scrollbar-track {
+  background: transparent;
+}
+.reader-actions::-webkit-scrollbar-thumb,
+.chapter-buttons::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--line) 65%, transparent);
+  border-radius: 2px;
+}
+
+@media (max-width: 700px) {
+  .reader-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line);
+    padding: 8px 10px calc(8px + var(--safe-bottom));
+    margin: 0 -20px 12px;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    justify-content: flex-start;
+    -webkit-overflow-scrolling: touch;
+  }
+  .reader-actions button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+  .chapter-bar {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    padding: 12px 0;
+  }
+  .chapter-tools {
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chapter-buttons button,
+  .swipe-controls button,
+  .typography-controls button {
+    min-height: 34px;
+    min-width: 34px;
+    padding: 5px 10px;
+  }
+  .reader-frame {
+    height: min(62dvh, 520px);
+    min-height: 320px;
+  }
+  .html-frame {
+    height: min(72dvh, 640px);
+  }
+  .continuation .submit-row .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+  .continuation .submit-row .actions > button {
+    min-height: 38px;
+    flex: 1 1 calc(50% - 4px);
+  }
+  .continuation .submit-row .actions > .primary {
+    flex: 1 1 100%;
+    min-height: 42px;
+  }
+}
+
+@media (max-height: 500px) and (max-width: 900px) {
+  .topbar {
+    min-height: auto;
+    padding: calc(4px + var(--safe-top)) 16px 0;
+  }
+}

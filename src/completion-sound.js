@@ -1,7 +1,14 @@
-import { COMPLETION_AUDIO } from './completion-audio.js?v=1.4.1';
-
 // Resume synchronously from the Generate click, before the first asynchronous request.
 // Audio is optional: a blocked/suspended device never prevents saving the story.
+// The 99 KB audio payload is dynamically imported on first use to keep startup fast.
+let audioModulePromise = null;
+function loadCompletionAudio() {
+  audioModulePromise ||= import('./completion-audio.js?v=1.4.2')
+    .then(mod => mod.COMPLETION_AUDIO)
+    .catch(() => { audioModulePromise = null; return null; });
+  return audioModulePromise;
+}
+
 export function completionSound(createContext = () => new (globalThis.AudioContext || globalThis.webkitAudioContext)()) {
   let context, ready, source, disposed = false, revision = 0;
   function stop() { if (source) { try { source.stop(); source.disconnect(); } catch {} source = null; } }
@@ -11,7 +18,11 @@ export function completionSound(createContext = () => new (globalThis.AudioConte
     try {
       context ||= createContext();
       Promise.resolve(context.resume()).catch(() => {});
-      ready ||= context.decodeAudioData(Uint8Array.from(atob(COMPLETION_AUDIO), c => c.charCodeAt(0)).buffer)
+      ready ||= loadCompletionAudio()
+        .then(data => {
+          if (!data || disposed) return null;
+          return context.decodeAudioData(Uint8Array.from(atob(data), c => c.charCodeAt(0)).buffer);
+        })
         .catch(() => { ready = null; return null; });
     } catch { /* Missing audio capability is not a generation error. */ }
   }

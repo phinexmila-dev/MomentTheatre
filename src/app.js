@@ -1,43 +1,43 @@
-import { readStickerFiles, localStickerUrl } from './sticker-files.js?v=1.4.1';
-import { phoneAppearance, avatarUrl, avatarFile, checkAvatarImage } from './phone-appearance.js?v=1.4.1';
-import { libraryBackup, restoreLibraryBackup } from './library-backup.js?v=1.4.1';
-import { limitDraftStories } from './draft-retention.js?v=1.4.1';
-import { readerFullscreen, readingIcon } from './reader-fullscreen.js?v=1.4.1';
-import { USER_AVATAR, CHAR_AVATAR } from './avatar-data.js?v=1.4.1';
-import { installLauncherStyle } from './launcher.js?v=1.4.1';
-import { completionSound } from './completion-sound.js?v=1.4.1';
-import { filterScripts, newScriptDraft, saveScriptDraft, scriptModeLabel, scriptToPrompt, parseTags, parseScriptImport, prepareScriptImport, formatScriptExport } from './scripts.js?v=1.4.1';
-import { migrateStickerCatalogue } from './default-stickers.js?v=1.4.1';
-import { htmlFilterRules } from './html-filters.js?v=1.4.1';
-import { probeConnection } from './connection-test.js?v=1.4.1';
-import { LibrarySync, sharedState, applyShared, equalSync } from './library-sync.js?v=1.4.1';
-import { AutoSync } from './auto-sync.js?v=1.4.1';
-import { readerToken } from './regex-card.js?v=1.4.1';
-import { syncCharacterBooks } from './character-sources.js?v=1.4.1';
-import { ReaderAssets } from './reader-assets.js?v=1.4.1';
-import { defaultRegexSelection, selectedRegexRules, extractThinkingBlocks, parseThinkTagList } from './preset-regex.js?v=1.4.1';
-import { generateTitle } from './story-title.js?v=1.4.1';
-import { parsePhoneReport, serializePhone, safeStickerUrl, editablePhoneText, savePhoneEdit, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.1';
-import { PROSE_PREVIEW_TITLE, PROSE_PREVIEW_CONTENT } from './theme-preview.js?v=1.4.1';
-import { VERSION, modeLabel, clone, id, newStory, appendChapter, snapshotChapterSwipe, invalidateSummaries, removeCategory, filterStories } from './model.js?v=1.4.1';
-import { LibraryStore } from './storage.js?v=1.4.1';
-import { BUILTIN_THEMES, validateTheme, resolveTheme, captureReadingTheme, resolveChapterTheme, removeImportedTheme } from './themes.js?v=1.4.1';
-import { renderReader, buildTypographyCss } from './reader.js?v=1.4.1';
-import { proseDiagnosticText, originalProse } from './prose-diagnostics.js?v=1.4.1';
-import { cleanHtml, htmlIssue, htmlDocument, HTML_SANDBOX } from './html-work.js?v=1.4.1';
-import { PHONE_EXAMPLES } from './phone-examples.js?v=1.4.1';
-import { phoneIcon } from './phone-assets.js?v=1.4.1';
-import { generateChapter, ensureSummaries, contentLength } from './generation.js?v=1.4.1';
-import { buildMessages } from './prompt.js?v=1.4.1';
+import { readStickerFiles, localStickerUrl } from './sticker-files.js?v=1.4.2';
+import { phoneAppearance, avatarUrl, avatarFile, checkAvatarImage } from './phone-appearance.js?v=1.4.2';
+import { libraryBackup, restoreLibraryBackup } from './library-backup.js?v=1.4.2';
+import { limitDraftStories } from './draft-retention.js?v=1.4.2';
+import { readerFullscreen, readingIcon } from './reader-fullscreen.js?v=1.4.2';
+import { USER_AVATAR, CHAR_AVATAR } from './avatar-data.js?v=1.4.2';
+import { installLauncherStyle } from './launcher.js?v=1.4.2';
+import { completionSound } from './completion-sound.js?v=1.4.2';
+import { filterScripts, newScriptDraft, saveScriptDraft, scriptModeLabel, scriptToPrompt, parseTags, parseScriptImport, prepareScriptImport, formatScriptExport } from './scripts.js?v=1.4.2';
+import { migrateStickerCatalogue } from './default-stickers.js?v=1.4.2';
+import { htmlFilterRules } from './html-filters.js?v=1.4.2';
+import { probeConnection } from './connection-test.js?v=1.4.2';
+import { LibrarySync, sharedState, applyShared, equalSync } from './library-sync.js?v=1.4.2';
+import { AutoSync } from './auto-sync.js?v=1.4.2';
+import { readerToken } from './regex-card.js?v=1.4.2';
+import { syncCharacterBooks } from './character-sources.js?v=1.4.2';
+import { ReaderAssets } from './reader-assets.js?v=1.4.2';
+import { defaultRegexSelection, selectedRegexRules, extractThinkingBlocks, parseThinkTagList } from './preset-regex.js?v=1.4.2';
+import { generateTitle } from './story-title.js?v=1.4.2';
+import { parsePhoneReport, serializePhone, safeStickerUrl, editablePhoneText, savePhoneEdit, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.2';
+import { PROSE_PREVIEW_TITLE, PROSE_PREVIEW_CONTENT } from './theme-preview.js?v=1.4.2';
+import { VERSION, modeLabel, clone, id, newStory, appendChapter, snapshotChapterSwipe, invalidateSummaries, removeCategory, filterStories } from './model.js?v=1.4.2';
+import { LibraryStore } from './storage.js?v=1.4.2';
+import { BUILTIN_THEMES, validateTheme, resolveTheme, captureReadingTheme, resolveChapterTheme, removeImportedTheme } from './themes.js?v=1.4.2';
+import { renderReader, buildTypographyCss } from './reader.js?v=1.4.2';
+import { proseDiagnosticText, originalProse } from './prose-diagnostics.js?v=1.4.2';
+import { cleanHtml, htmlIssue, htmlDocument, HTML_SANDBOX } from './html-work.js?v=1.4.2';
+import { PHONE_EXAMPLES } from './phone-examples.js?v=1.4.2';
+import { phoneIcon } from './phone-assets.js?v=1.4.2';
+import { generateChapter, ensureSummaries, contentLength } from './generation.js?v=1.4.2';
+import { buildMessages } from './prompt.js?v=1.4.2';
 import {
   getAutoRetryLogs,
   clearAutoRetryLogs,
   getAutoRetryRuntimeState,
   forceStopAutoRetry,
-} from './auto-retry.js?v=1.4.1';
-import { errorRecord } from './errors.js?v=1.4.1';
-import { categoryFiles, makeZip, download } from './archive.js?v=1.4.1';
-import { canExportText, storyHtmlFile, storyTextFile } from './story-export.js?v=1.4.1';
+} from './auto-retry.js?v=1.4.2';
+import { errorRecord } from './errors.js?v=1.4.2';
+import { categoryFiles, makeZip, download } from './archive.js?v=1.4.2';
+import { canExportText, storyHtmlFile, storyTextFile } from './story-export.js?v=1.4.2';
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -486,7 +486,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
     });
   }
   function forkStoryFromChapter(story, idx) {
-    if (task || editing || !story?.chapters?.length || story.mode === 'html') return;
+    if (task || editing || !story?.chapters?.length) return;
     const defaultTitle = `${story.title} · 第${idx + 1}节支线`.slice(0, 120);
     const input = el('input', { value: defaultTitle, maxlength: 120 });
     const error = el('p', { class: 'form-error', role: 'alert', hidden: true });
@@ -742,7 +742,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
       let readingSurface;
       const expand = button('', () => fullscreen.enter(readingSurface, expand, activeCh.mode || story.mode), { class: 'reading-toggle reader-expand', 'aria-label': '全屏阅读', 'aria-expanded': 'false', title: '全屏阅读', disabled: editing, hidden: editing });
       expand.innerHTML = readingIcon();
-      const tocSelect = story.mode !== 'html' && story.chapters.length > 1 ? el('select', {
+      const tocSelect = story.chapters.length > 1 ? el('select', {
         class: 'chapter-toc-select',
         'aria-label': '章节目录跳转',
         title: '章节目录跳转',
@@ -756,11 +756,11 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
       page.append(el('div', { class: 'chapter-bar' },
         el('div', { class: 'toc-controls' },
           el('span', { class: 'chapter-count muted', 'aria-live': 'polite' }, chapterCount(story, activeCh)),
-          story.mode !== 'html' && !editing ? button(activeCh.subtitle ? '改小标题' : '＋小标题', () => editChapterSubtitle(story, chapterIndex), { class: 'text-button', disabled: Boolean(task), title: '为本节添加或修改目录小标题' }) : null
+          !editing ? button(activeCh.subtitle ? '改小标题' : '＋小标题', () => editChapterSubtitle(story, chapterIndex), { class: 'text-button', disabled: Boolean(task), title: '为本节添加或修改目录小标题' }) : null
         ),
         el('div', { class: 'chapter-tools' },
           tocSelect,
-          story.mode === 'html' ? null : el('div', { class: 'chapter-buttons', 'aria-label': '章节' }, story.chapters.map((ch, i) => button(String(i + 1), () => { if (editing) return notify('请先保存编辑。'); chapterIndex = i; render(); }, { 'aria-pressed': chapterIndex === i, class: chapterIndex === i ? 'selected' : '', title: chapterTocTitle(story, ch, i) }))),
+          story.chapters.length <= 1 && story.mode === 'html' ? null : el('div', { class: 'chapter-buttons', 'aria-label': '章节' }, story.chapters.map((ch, i) => button(String(i + 1), () => { if (editing) return notify('请先保存编辑。'); chapterIndex = i; render(); }, { 'aria-pressed': chapterIndex === i, class: chapterIndex === i ? 'selected' : '', title: chapterTocTitle(story, ch, i) }))),
           expand
         )
       ));
@@ -880,6 +880,19 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
             ));
           }
         }
+        if (story.mode === 'html') {
+          const swipeCount = Array.isArray(activeCh.swipes) && activeCh.swipes.length ? activeCh.swipes.length : 1;
+          const curSwipe = swipeCount > 1 ? Math.max(0, Math.min(swipeCount - 1, Number(activeCh.swipeIndex) || 0)) : 0;
+          if (swipeCount > 1) {
+            const swipeBar = el('div', { class: 'swipe-controls', role: 'group', 'aria-label': '章节版本切换' },
+              button('‹', () => switchChapterSwipe(story, chapterIndex, curSwipe - 1), { disabled: Boolean(task) || swipeCount <= 1, title: '上一个生成版本' }),
+              el('span', { class: 'swipe-badge', title: '当前章节保留的生成版本（重roll本节会自动保留旧版本）' }, `版本 ${curSwipe + 1} / ${swipeCount}`),
+              button('›', () => switchChapterSwipe(story, chapterIndex, curSwipe + 1), { disabled: Boolean(task) || swipeCount <= 1, title: '下一个生成版本' }),
+              button('删除此版', () => deleteCurrentSwipe(story, chapterIndex), { disabled: Boolean(task), class: 'text-button', title: '删除当前正在查看的版本' })
+            );
+            page.append(el('div', { class: 'reader-subbar' }, swipeBar));
+          }
+        }
         const collapse = button('', () => fullscreen.exit(), { class: 'reading-toggle reader-collapse', 'aria-label': '退出全屏阅读', title: '退出全屏阅读' });
         collapse.innerHTML = readingIcon(true);
         readingSurface = el('div', { class: 'reading-surface' }, makeReader(story, chapterIndex), collapse);
@@ -887,12 +900,33 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
         page.append(readingSurface, el('div', { class: 'actions reader-actions' },
           button('编辑', () => { editing = true; const chapter = story.chapters[chapterIndex]; editText = editablePhoneText(chapter); state.editorDraft = { storyId: story.id, chapterId: chapter.id, content: editText, title: story.title, ...(chapter.subtitle ? { subtitle: chapter.subtitle } : {}), complete: chapter.complete }; scheduleSave(); render(); }, { disabled: Boolean(task) }),
           canTopUpCurrent ? button('续写本节', () => run(false, true), { disabled: Boolean(task), title: '在本节末尾继续顺延补写（无论字数是否已满，均可继续把未写完的剧情写完整）' }) : null,
-          story.mode !== 'html' && chapterIndex === story.chapters.length - 1 ? button('重roll本节', () => rerollLastChapter(story), { disabled: Boolean(task), title: '重新生成本节并保留当前版本供左右切换对比' }) : null,
-          story.mode !== 'html' ? button('分叉支线', () => forkStoryFromChapter(story, chapterIndex), { disabled: Boolean(task), title: `以第 1～${chapterIndex + 1} 节为起点另存为新支线番外` }) : null,
+          chapterIndex === story.chapters.length - 1 ? button('重roll本节', () => rerollLastChapter(story), { disabled: Boolean(task), title: '重新生成本节并保留当前版本供左右切换对比' }) : null,
+          button('分叉支线', () => forkStoryFromChapter(story, chapterIndex), { disabled: Boolean(task), title: `以第 1～${chapterIndex + 1} 节为起点另存为新支线番外` }),
+          button('更新资料', () => refreshStorySnapshotModal(story), { disabled: Boolean(task), title: '从当前酒馆热更新角色卡、面具、预设、世界书或上下文' }),
           button('查看提示词', () => openPromptViewer('continue')), button('复制', () => copyStory(story)), button('保存', () => organize(story), { disabled: Boolean(task) }),
           button('删除', () => deleteStory(story), { disabled: Boolean(task) })));
       }
-      if (!editing && story.mode !== 'html') {
+      if (!editing && story.mode === 'html') {
+        let htmlCont;
+        const toggle = button('续写下一节 HTML', () => {
+          continuationOpen = !continuationOpen;
+          toggle.setAttribute('aria-expanded', String(continuationOpen));
+          htmlCont.hidden = !continuationOpen;
+        }, { class: 'section-toggle', 'aria-expanded': continuationOpen });
+        toggle.append(chevron()); page.append(toggle);
+        const input = el('textarea', { rows: 3, value: story.continuationDraft || '', placeholder: '描述下一节 HTML 篇章的剧情走向、场景或新增交互（支持 Ctrl+Enter 快捷续写）。', disabled: Boolean(task), onInput: e => { story.continuationDraft = e.target.value; scheduleSave(); }, onKeydown: e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !task && !editing) { e.preventDefault(); void run(true); } } });
+        htmlCont = el('div', { class: 'continuation', hidden: !continuationOpen },
+          el('p', { class: 'muted' }, `承接第 ${story.chapters.length} 节，真·续写生成第 ${story.chapters.length + 1} 节独立的 HTML 文档`),
+          label('续写要求（选填）', input, '留空则紧接上一节 HTML 剧情自然创作下一节'),
+          el('div', { class: 'submit-row' },
+            el('div', { class: 'actions', style: 'margin-top:0' },
+              button('预览提示词', () => openPromptViewer('continue'), { class: 'outline' }),
+              button(task ? '生成中…' : '开始续写下一节 HTML', () => run(true), { class: 'primary', disabled: Boolean(task) })
+            )
+          )
+        );
+        page.append(htmlCont);
+      } else if (!editing && story.mode !== 'html') {
         let continuation;
         const lastCh = story.chapters.at(-1);
         const lastIncomplete = lastCh && !lastCh.complete;
@@ -942,7 +976,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
     const mode = unfinished ? unfinished.mode || previousStory.mode : continuing ? previousStory?.continuationMode || previousStory?.mode : state.draft.mode;
     const prompt = previousStory ? previousStory.prompt : state.draft.prompt;
     if (!prompt.trim()) return notify('请先填写番外内容。', true);
-    if (continuing && (!previousStory?.chapters.length || previousStory.mode === 'html' || mode === 'html')) return;
+    if (continuing && (!previousStory?.chapters.length || (previousStory.mode === 'html' && mode !== 'html') || (previousStory.mode !== 'html' && mode === 'html'))) return;
     if (continuing && previousStory.chapters.at(-1).complete === false) {
       const lastCh = previousStory.chapters.at(-1);
       if (lastCh?.content?.trim()) {
@@ -1131,8 +1165,78 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
     } finally { task = null; host.onMainConflict = null; launcher.classList.remove('busy'); render(); }
   }
   function stop() { if (host.forceStopAutoRetry) host.forceStopAutoRetry(); else forceStopAutoRetry(); task?.controller.abort(); }
+  function refreshStorySnapshotModal(story) {
+    if (task || editing || !story) return;
+    const chkChar = el('input', { type: 'checkbox', checked: true });
+    const chkPersona = el('input', { type: 'checkbox', checked: true });
+    const chkBooks = el('input', { type: 'checkbox', checked: true });
+    const chkPreset = el('input', { type: 'checkbox', checked: true });
+    const chkContext = el('input', { type: 'checkbox', checked: false });
+    const error = el('p', { class: 'form-error', role: 'alert', hidden: true });
+    let pop;
+    pop = popup('更新资料快照', el('div', {},
+      el('p', { class: 'muted' }, '默认情况下，番外会冻结创建时的角色卡、面具、预设、世界书与上下文。勾选需要同步的最新酒馆资料后，仅影响后续续写与重roll，不会改写已生成的章节内容。'),
+      el('label', { class: 'check-row' }, chkChar, '更新角色卡与角色正则'),
+      el('label', { class: 'check-row' }, chkPersona, '更新用户面具（跟随当前设置）'),
+      el('label', { class: 'check-row' }, chkBooks, '更新世界书与条目覆盖'),
+      el('label', { class: 'check-row' }, chkPreset, '更新预设与提示词覆盖'),
+      el('label', { class: 'check-row' }, chkContext, '更新最近正文上下文'),
+      error
+    ), [
+      button('取消', () => pop.close()),
+      button('应用更新', () => action(async () => {
+        error.hidden = true;
+        if (!chkChar.checked && !chkPersona.checked && !chkBooks.checked && !chkPreset.checked && !chkContext.checked) {
+          error.textContent = '请至少勾选一项需要更新的资料。';
+          error.hidden = false;
+          return;
+        }
+        const settings = clone(state.settings);
+        if (host.characterSources) {
+          const detail = await host.characterSources();
+          syncCharacterBooks(state.settings, detail);
+          settings.books = [...state.settings.books];
+          settings.bookCharacter = detail.key;
+        }
+        const fresh = await host.snapshot(settings);
+        const next = story.snapshot ? clone(story.snapshot) : clone(fresh);
+        const updatedParts = [];
+        if (chkChar.checked) {
+          next.character = fresh.character;
+          next.characterKey = fresh.characterKey;
+          next.characterRegex = fresh.characterRegex;
+          next.characterIndex = fresh.characterIndex;
+          updatedParts.push('角色卡');
+        }
+        if (chkPersona.checked) {
+          next.persona = fresh.persona;
+          updatedParts.push('面具');
+        }
+        if (chkBooks.checked) {
+          next.books = fresh.books;
+          updatedParts.push('世界书');
+        }
+        if (chkPreset.checked) {
+          next.presetName = fresh.presetName;
+          next.preset = fresh.preset;
+          updatedParts.push('预设');
+        }
+        if (chkContext.checked) {
+          next.context = fresh.context;
+          updatedParts.push('上下文');
+        }
+        next.capturedAt = Date.now();
+        story.snapshot = next;
+        story.updatedAt = Date.now();
+        await persist();
+        pop.close();
+        render();
+        notify(`已热更新资料快照：${updatedParts.join('、')}。`);
+      }), { class: 'primary' }),
+    ]);
+  }
   function rerollLastChapter(story) {
-    if (task || editing || !story?.chapters?.length || story.mode === 'html') return;
+    if (task || editing || !story?.chapters?.length) return;
     const idx = story.chapters.length - 1;
     const targetChapter = story.chapters[idx];
     const existingSwipes = Array.isArray(targetChapter.swipes) && targetChapter.swipes.length
@@ -1246,8 +1350,19 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
   }
   function copyStory(story) {
     if (story.mode === 'html') {
-      const value = cleanHtml(story.chapters[0]?.content || '', story.chapters[0]?.readingRegex, story.snapshot);
-      Promise.resolve().then(() => navigator.clipboard.writeText(value)).then(() => notify('HTML 源代码已复制。'), () => popup('手动复制 HTML', el('textarea', { rows: 12, value, readonly: true })));
+      const ch = story.chapters[chapterIndex] || story.chapters[0];
+      const currentValue = cleanHtml(ch?.content || '', ch?.readingRegex, story.snapshot);
+      if (story.chapters.length <= 1) {
+        Promise.resolve().then(() => navigator.clipboard.writeText(currentValue)).then(() => notify('HTML 源代码已复制。'), () => popup('手动复制 HTML', el('textarea', { rows: 12, value: currentValue, readonly: true })));
+        return;
+      }
+      let pop;
+      const copyHtml = async all => {
+        const value = all ? story.chapters.map((c, i) => `<!-- 第 ${i + 1} 节${c.subtitle ? ' · ' + c.subtitle : ''} -->\n${cleanHtml(c.content || '', c.readingRegex, story.snapshot)}`).join('\n\n') : currentValue;
+        try { await navigator.clipboard.writeText(value); notify(all ? '全部 HTML 章节源代码已复制。' : '当前章节 HTML 源代码已复制。'); pop.close(); }
+        catch { popup('手动复制 HTML', el('textarea', { rows: 12, value, readonly: true })); }
+      };
+      pop = popup('复制 HTML 作品', el('p', {}, '选择复制当前章节或全部 HTML 章节源代码。'), [button('当前章节', () => copyHtml(false)), button('全部章节', () => copyHtml(true), { class: 'primary' })]);
       return;
     }
     let pop; const copy = async all => { const value = all ? story.chapters.map((c, i) => `第 ${i + 1} 节\n\n${c.content}`).join('\n\n') : story.chapters[chapterIndex].content;
@@ -1260,7 +1375,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
       if (state.editorDraft?.storyId === story.id) state.editorDraft = null;
       storyId = null; chapterIndex = 0; await persist();
     });
-    if (story.mode === 'html' || !story.chapters.length) return whole();
+    if (!story.chapters.length || (story.mode === 'html' && story.chapters.length <= 1)) return whole();
     const chapterId = story.chapters[chapterIndex]?.id;
     let pop; pop = popup('删除内容', el('p', {}, '删除后无法在插件内撤销。可以先到设置导出备份。'), [
       button('删除本节', () => {
@@ -1286,7 +1401,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
     const stories = filterStories(state, { category, tag, query });
     if (!stories.length) return [el('div', { class: 'empty-state' }, el('h2', {}, '这里还没有故事'), el('p', {}, '换个分类或标签看看，或生成新的番外。'))];
     return stories.map(story => el('article', { class: 'story-row' }, button(story.title, () => { if (editing) return notify('请先保存或取消章节编辑。'); if (lastCompletedStoryId === story.id) lastCompletedStoryId = null; if (task && task.story?.id !== story.id) streamPreviewCollapsed = true; storyId = story.id; chapterIndex = 0; tab = 'generate'; continuationOpen = false; render(); }, { class: 'story-title' }),
-      el('span', { class: 'story-meta' }, `${story.mode === 'html' ? '独立作品' : `${story.chapters.length} 节`} · ${new Set(story.chapters.map(ch => ch.mode || story.mode)).size > 1 ? '混合' : modeLabel(story.chapters[0]?.mode || story.mode)}`),
+      el('span', { class: 'story-meta' }, `${story.mode === 'html' && story.chapters.length <= 1 ? '独立作品' : `${story.chapters.length} 节`} · ${new Set(story.chapters.map(ch => ch.mode || story.mode)).size > 1 ? '混合' : modeLabel(story.chapters[0]?.mode || story.mode)}`),
       el('span', { class: 'story-categories' }, story.categoryIds.map(key => state.categories.find(c => c.id === key)?.name).filter(Boolean).join(' / ') || '未分类'),
       el('span', { class: 'story-tags' }, story.tags.slice(0, 3).join(' · ')), button('⋯', () => organize(story), { 'aria-label': `整理${story.title}`, class: 'icon-button' })));
   }
@@ -1970,7 +2085,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
   }
   function openPromptViewer(initialScope = 'auto') {
     const story = current();
-    const canContinue = Boolean(story?.chapters?.length && story.mode !== 'html');
+    const canContinue = Boolean(story?.chapters?.length);
     const logs = [...(host.getPromptLogs?.() || [])];
     let sourceMode = initialScope === 'continue' && canContinue ? 'live-continue' : initialScope === 'history' && logs.length ? 'history' : 'live-new';
     let viewTab = 'messages';
@@ -2618,7 +2733,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
           const cssAbort = new AbortController();
           const cssTimer = setTimeout(() => cssAbort.abort(), 5000);
           try {
-            const response = await fetch(new URL('../style.css?v=1.4.1', import.meta.url), { signal: cssAbort.signal });
+            const response = await fetch(new URL('../style.css?v=1.4.2', import.meta.url), { signal: cssAbort.signal });
             if (!response.ok) throw new Error('瞬息样式文件加载失败，请检查扩展目录是否完整。');
             stylesheet = await response.text();
           } finally { clearTimeout(cssTimer); }

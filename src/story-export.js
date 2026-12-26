@@ -1,7 +1,7 @@
-import { safeName } from './archive.js?v=1.4.1';
-import { cleanHtml } from './html-work.js?v=1.4.1';
-import { renderReader } from './reader.js?v=1.4.1';
-import { resolveChapterTheme } from './themes.js?v=1.4.1';
+import { safeName } from './archive.js?v=1.4.2';
+import { renderHtmlCollection } from './html-work.js?v=1.4.2';
+import { renderReader } from './reader.js?v=1.4.2';
+import { resolveChapterTheme } from './themes.js?v=1.4.2';
 
 export const canExportText = story => story.mode !== 'html' && story.chapters.length > 0 &&
   story.chapters.every(ch => (ch.mode || story.mode) === 'prose');
@@ -9,7 +9,7 @@ export const canExportText = story => story.mode !== 'html' && story.chapters.le
 export function storyHtmlFile(state, story) {
   if (!story.chapters.length) throw new Error('这篇番外还没有可导出的章节。');
   const content = story.mode === 'html'
-    ? cleanHtml(story.chapters[0].content, story.chapters[0].readingRegex, story.snapshot)
+    ? renderHtmlCollection(story)
     : renderReader(story, resolveChapterTheme(state, story, story.chapters[0]), null, ch => resolveChapterTheme(state, story, ch), null, {
         fontSize: state.settings?.readerFontSize || 14,
         lineHeight: state.settings?.readerLineHeight || null,

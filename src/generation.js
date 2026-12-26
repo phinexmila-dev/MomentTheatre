@@ -1,9 +1,9 @@
-import { parsePhoneReport, serializePhone, resolveMessageStickers, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.1';
-import { extractTitle } from './story-title.js?v=1.4.1';
-import { cleanHtml, htmlIssue } from './html-work.js?v=1.4.1';
-import { parsePhone } from './reader.js?v=1.4.1';
-import { buildMessages } from './prompt.js?v=1.4.1';
-import { stripDefaultFilters } from './preset-regex.js?v=1.4.1';
+import { parsePhoneReport, serializePhone, resolveMessageStickers, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.2';
+import { extractTitle } from './story-title.js?v=1.4.2';
+import { cleanHtml, htmlIssue } from './html-work.js?v=1.4.2';
+import { parsePhone } from './reader.js?v=1.4.2';
+import { buildMessages } from './prompt.js?v=1.4.2';
+import { stripDefaultFilters } from './preset-regex.js?v=1.4.2';
 
 export function stripNonStoryBlocks(text, customThinkTags = '') {
   return stripDefaultFilters(text, customThinkTags)
@@ -63,10 +63,10 @@ export async function ensureSummaries({ story, host, settings, signal, onPhase, 
 
 export async function generateChapter({ host, settings, snapshot, story, prompt, mode, instruction = '', signal, onChunk, onPhase, onWarnings, onTitle, summary, initialContent = '', onSource, promptRegex = [] }) {
   if (mode === 'html') {
-    if (story?.chapters?.length) throw new Error('HTML 作品不支持续写。');
-    const messages = buildMessages({ snapshot, prompt, mode, promptRegex });
-    checkInput(messages); signal?.throwIfAborted(); onPhase?.('正在生成完整 HTML…');
-    const sourceContent = await host.generate({ messages, settings, snapshot, signal, onPhase, stage: 'HTML 番外生成', onChunk: raw=>{onSource?.(raw);onChunk?.(cleanHtml(raw));} });
+    const isCont = Boolean(story?.chapters?.length);
+    const messages = buildMessages({ snapshot, prompt, mode, instruction, chapters: story?.chapters || [], summary, promptRegex });
+    checkInput(messages); signal?.throwIfAborted(); onPhase?.(isCont ? `正在续写第 ${story.chapters.length + 1} 节 HTML…` : '正在生成完整 HTML…');
+    const sourceContent = await host.generate({ messages, settings, snapshot, signal, onPhase, stage: isCont ? `续写第 ${story.chapters.length + 1} 节 HTML` : 'HTML 番外生成', onChunk: raw=>{onSource?.(raw);onChunk?.(cleanHtml(raw));} });
     onSource?.(sourceContent);
     const content = cleanHtml(sourceContent);
     signal?.throwIfAborted();

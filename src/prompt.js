@@ -1,8 +1,8 @@
-import { phonePrompt, parsePhoneReport, serializePhone } from './phone-format.js?v=1.4.1';
-import { HTML_PROMPT } from './html-work.js?v=1.4.1';
-import { expandPrompt, macroContext } from './prompt-macros.js?v=1.4.1';
-import { shouldTrigger, promptRole, injectHistory } from './prompt-injection.js?v=1.4.1';
-import { stripDefaultFilters, applyPromptRegex } from './preset-regex.js?v=1.4.1';
+import { phonePrompt, parsePhoneReport, serializePhone } from './phone-format.js?v=1.4.2';
+import { HTML_PROMPT, HTML_CONTINUE_PROMPT, summarizeHtmlForContext } from './html-work.js?v=1.4.2';
+import { expandPrompt, macroContext } from './prompt-macros.js?v=1.4.2';
+import { shouldTrigger, promptRole, injectHistory } from './prompt-injection.js?v=1.4.2';
+import { stripDefaultFilters, applyPromptRegex } from './preset-regex.js?v=1.4.2';
 
 const string = value => typeof value === 'string' ? value : '';
 
@@ -71,7 +71,9 @@ export function buildMessages({ snapshot, prompt, mode, chapters = [], instructi
   const c = snapshot.character || {}, u = snapshot.persona || {};
   const reference = chapters.slice(summary?.through || 0).map(chapter => chapter.mode === 'phone'
     ? { ...chapter, content: serializePhone(parsePhoneReport(chapter.content, { character: snapshot.character?.name, persona: snapshot.persona?.name }).messages) }
-    : { ...chapter, content: cleanProseHistoryContent(chapter.content, thinkTags) });
+    : chapter.mode === 'html'
+      ? { ...chapter, content: summarizeHtmlForContext(chapter.content) }
+      : { ...chapter, content: cleanProseHistoryContent(chapter.content, thinkTags) });
   const initial = expand(prompt, snapshot, macros);
   const continuation = expand(instruction, snapshot, macros);
   const originalContext = Array.isArray(snapshot.context) ? snapshot.context : [];
@@ -85,14 +87,13 @@ export function buildMessages({ snapshot, prompt, mode, chapters = [], instructi
   )).filter(e => e.content?.trim());
   const before = entries.filter(e => e.position === 0).map(e => e.content).join('\n\n');
   const after = entries.filter(e => e.position === 1).map(e => e.content).join('\n\n');
-  if (mode === 'html' && chapters.length) throw new Error('HTML 作品不支持续写。');
   const hasPresetPrompts = Boolean(snapshot.preset?.prompts?.length);
-  const format = mode === 'html' ? HTML_PROMPT : mode === 'phone'
+  const format = mode === 'html' ? (chapters.length ? HTML_CONTINUE_PROMPT : HTML_PROMPT) : mode === 'phone'
     ? phonePrompt(stickers, allowRetract)
     : hasPresetPrompts
       ? '请严格遵循当前预设的叙事文风与标签结构输出本节完整正文（正文使用自然段落，无需额外添加章节编号标题；发言使用成对引号，按文意可使用 **加粗**、*斜体*、~~删除线~~）。'
       : '输出可直接阅读的正文，用自然段落，不输出章节编号、创作说明或 HTML。发言使用成对引号；按文意可使用 **加粗**、*斜体*、~~删除线~~，无需刻意凑齐格式。';
-  const target = mode === 'phone' ? `至少 ${targetMessages} 条消息（按有效消息行计数，不按字数）` : `至少 ${words} 字`;
+  const target = mode === 'html' ? '一份完整可独立运行的 HTML 文档' : mode === 'phone' ? `至少 ${targetMessages} 条消息（按有效消息行计数，不按字数）` : `至少 ${words} 字`;
   const history = [{ role: 'system', content: '[Start a new Chat]' }];
   for (const message of originalContext) { if (['user','assistant'].includes(message.role) && typeof message.content==='string') history.push({role:message.role,content:message.content}); }
   if (!chapters.length) {

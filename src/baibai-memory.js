@@ -1,5 +1,5 @@
 // Public API v1 only. Reads are synchronous, optional, and never cached or persisted.
-import { readMyriadKnotsMemory, inspectMyriadKnotsStatus } from './myriad-knots-memory.js?v=1.4.1';
+import { readMyriadKnotsMemory, inspectMyriadKnotsStatus } from './myriad-knots-memory.js?v=1.4.2';
 
 function trimBaiBaiHistoryText(historyText, maxSummaryFloors = null) {
   if (maxSummaryFloors === null || maxSummaryFloors === undefined || maxSummaryFloors === '') {
