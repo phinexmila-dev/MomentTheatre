@@ -1,4 +1,4 @@
-import { createId } from './id.js?v=1.4.4';
+import { createId } from './id.js?v=1.4.5';
 
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const cardToken = () => createId().replaceAll('-', '');

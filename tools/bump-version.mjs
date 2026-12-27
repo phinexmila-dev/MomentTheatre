@@ -7,6 +7,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SEMVER_RE = /^\d+\.\d+\.\d+$/;
 const VERSION_QUERY_RE = /(\?v=)([^"'`\s&)]+)/g;
 const DATASET_VERSION_RE = /(dataset\.version\s*!==\s*['"])([^'"]+)(['"])/g;
+const FALLBACK_VERSION_RE = /(const\s+FALLBACK_VERSION\s*=\s*['"])([^'"]+)(['"])/g;
 const MODEL_VERSION_RE = /(export\s+const\s+VERSION\s*=\s*['"])([^'"]+)(['"])/g;
 const MANIFEST_VERSION_RE = /("version"\s*:\s*")([^"]+)(")/g;
 
@@ -58,6 +59,7 @@ function transformLine(filePath, line, expected, mode) {
     apply(MANIFEST_VERSION_RE, a => a[2], (a, v) => `${a[1]}${v}${a[3]}`, 'manifest version');
   } else {
     if (base === 'index.js') {
+      apply(FALLBACK_VERSION_RE, a => a[2], (a, v) => `${a[1]}${v}${a[3]}`, 'FALLBACK_VERSION');
       apply(DATASET_VERSION_RE, a => a[2], (a, v) => `${a[1]}${v}${a[3]}`, 'dataset.version');
     }
     if (base === 'model.js') {
