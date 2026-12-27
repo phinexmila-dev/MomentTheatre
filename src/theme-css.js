@@ -1,4 +1,4 @@
-import { parse, walk, generate } from './reading-vendor.js?v=1.4.5';
+import { parse, walk, generate } from './reading-vendor.js?v=1.4.6';
 
 function resourceUrl(value) {
   try {

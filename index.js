@@ -1,4 +1,4 @@
-const FALLBACK_VERSION = '1.4.5';
+const FALLBACK_VERSION = '1.4.6';
 const LAST_VERSION_KEY = 'shunxi.runtime.lastVersion.v1';
 
 async function resolveLiveVersion() {
@@ -60,8 +60,8 @@ async function start() {
   try {
     const bust = versionChanged ? `&cb=${Date.now()}` : '';
     const [{ mount }, { TavernHost }] = await Promise.all([
-      import(`./src/app.js?v=1.4.5)}${bust}`),
-      import(`./src/host.js?v=1.4.5)}${bust}`),
+      import(`./src/app.js?v=${encodeURIComponent(liveVersion)}${bust}`),
+      import(`./src/host.js?v=${encodeURIComponent(liveVersion)}${bust}`),
     ]);
     host = new TavernHost(() => globalThis.SillyTavern.getContext(), import.meta.url);
     await host.initialize();

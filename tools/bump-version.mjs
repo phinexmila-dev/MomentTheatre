@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SEMVER_RE = /^\d+\.\d+\.\d+$/;
-const VERSION_QUERY_RE = /(\?v=)([^"'`\s&)]+)/g;
+const VERSION_QUERY_RE = /(\?v=)(\d+\.\d+\.\d+)(?=["'`\s&)|]|$)/g;
 const DATASET_VERSION_RE = /(dataset\.version\s*!==\s*['"])([^'"]+)(['"])/g;
 const FALLBACK_VERSION_RE = /(const\s+FALLBACK_VERSION\s*=\s*['"])([^'"]+)(['"])/g;
 const MODEL_VERSION_RE = /(export\s+const\s+VERSION\s*=\s*['"])([^'"]+)(['"])/g;
