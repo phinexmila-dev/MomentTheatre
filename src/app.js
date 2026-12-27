@@ -1,44 +1,44 @@
-import { readStickerFiles, localStickerUrl } from './sticker-files.js?v=1.4.6';
-import { phoneAppearance, avatarUrl, avatarFile, checkAvatarImage } from './phone-appearance.js?v=1.4.6';
-import { libraryBackup, restoreLibraryBackup } from './library-backup.js?v=1.4.6';
-import { limitDraftStories } from './draft-retention.js?v=1.4.6';
-import { readerFullscreen, readingIcon } from './reader-fullscreen.js?v=1.4.6';
-import { USER_AVATAR, CHAR_AVATAR } from './avatar-data.js?v=1.4.6';
-import { installLauncherStyle } from './launcher.js?v=1.4.6';
-import { completionSound } from './completion-sound.js?v=1.4.6';
-import { filterScripts, newScriptDraft, saveScriptDraft, scriptModeLabel, scriptToPrompt, parseTags, parseScriptImport, prepareScriptImport, formatScriptExport } from './scripts.js?v=1.4.6';
-import { migrateStickerCatalogue } from './default-stickers.js?v=1.4.6';
-import { htmlFilterRules } from './html-filters.js?v=1.4.6';
-import { probeConnection } from './connection-test.js?v=1.4.6';
-import { LibrarySync, sharedState, applyShared, equalSync } from './library-sync.js?v=1.4.6';
-import { AutoSync } from './auto-sync.js?v=1.4.6';
-import { readerToken } from './regex-card.js?v=1.4.6';
-import { syncCharacterBooks } from './character-sources.js?v=1.4.6';
-import { ReaderAssets } from './reader-assets.js?v=1.4.6';
-import { defaultRegexSelection, selectedRegexRules, extractThinkingBlocks, parseThinkTagList } from './preset-regex.js?v=1.4.6';
-import { generateTitle } from './story-title.js?v=1.4.6';
-import { parsePhoneReport, serializePhone, safeStickerUrl, editablePhoneText, savePhoneEdit, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.6';
-import { PROSE_PREVIEW_TITLE, PROSE_PREVIEW_CONTENT } from './theme-preview.js?v=1.4.6';
-import { VERSION, modeLabel, clone, id, newStory, appendChapter, snapshotChapterSwipe, invalidateSummaries, removeCategory, filterStories } from './model.js?v=1.4.6';
-import { LibraryStore } from './storage.js?v=1.4.6';
-import { BUILTIN_THEMES, validateTheme, resolveTheme, captureReadingTheme, resolveChapterTheme, removeImportedTheme } from './themes.js?v=1.4.6';
-import { renderReader, buildTypographyCss } from './reader.js?v=1.4.6';
-import { proseDiagnosticText, originalProse } from './prose-diagnostics.js?v=1.4.6';
-import { cleanHtml, htmlIssue, htmlDocument, HTML_SANDBOX } from './html-work.js?v=1.4.6';
-import { PHONE_EXAMPLES } from './phone-examples.js?v=1.4.6';
-import { phoneIcon } from './phone-assets.js?v=1.4.6';
-import { generateChapter, ensureSummaries, contentLength } from './generation.js?v=1.4.6';
-import { buildMessages } from './prompt.js?v=1.4.6';
+import { readStickerFiles, localStickerUrl } from './sticker-files.js?v=1.4.7';
+import { phoneAppearance, avatarUrl, avatarFile, checkAvatarImage } from './phone-appearance.js?v=1.4.7';
+import { libraryBackup, restoreLibraryBackup } from './library-backup.js?v=1.4.7';
+import { limitDraftStories } from './draft-retention.js?v=1.4.7';
+import { readerFullscreen, readingIcon } from './reader-fullscreen.js?v=1.4.7';
+import { USER_AVATAR, CHAR_AVATAR } from './avatar-data.js?v=1.4.7';
+import { installLauncherStyle } from './launcher.js?v=1.4.7';
+import { completionSound } from './completion-sound.js?v=1.4.7';
+import { filterScripts, newScriptDraft, saveScriptDraft, scriptModeLabel, scriptToPrompt, parseTags, parseScriptImport, prepareScriptImport, formatScriptExport } from './scripts.js?v=1.4.7';
+import { migrateStickerCatalogue } from './default-stickers.js?v=1.4.7';
+import { htmlFilterRules } from './html-filters.js?v=1.4.7';
+import { probeConnection } from './connection-test.js?v=1.4.7';
+import { LibrarySync, sharedState, applyShared, equalSync } from './library-sync.js?v=1.4.7';
+import { AutoSync } from './auto-sync.js?v=1.4.7';
+import { readerToken } from './regex-card.js?v=1.4.7';
+import { syncCharacterBooks } from './character-sources.js?v=1.4.7';
+import { ReaderAssets } from './reader-assets.js?v=1.4.7';
+import { defaultRegexSelection, selectedRegexRules, extractThinkingBlocks, parseThinkTagList } from './preset-regex.js?v=1.4.7';
+import { generateTitle } from './story-title.js?v=1.4.7';
+import { parsePhoneReport, serializePhone, safeStickerUrl, editablePhoneText, savePhoneEdit, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.7';
+import { PROSE_PREVIEW_TITLE, PROSE_PREVIEW_CONTENT } from './theme-preview.js?v=1.4.7';
+import { VERSION, modeLabel, clone, id, newStory, appendChapter, snapshotChapterSwipe, invalidateSummaries, removeCategory, filterStories } from './model.js?v=1.4.7';
+import { LibraryStore } from './storage.js?v=1.4.7';
+import { BUILTIN_THEMES, validateTheme, resolveTheme, captureReadingTheme, resolveChapterTheme, removeImportedTheme } from './themes.js?v=1.4.7';
+import { renderReader, buildTypographyCss } from './reader.js?v=1.4.7';
+import { proseDiagnosticText, originalProse } from './prose-diagnostics.js?v=1.4.7';
+import { cleanHtml, htmlIssue, htmlDocument, HTML_SANDBOX } from './html-work.js?v=1.4.7';
+import { PHONE_EXAMPLES } from './phone-examples.js?v=1.4.7';
+import { phoneIcon } from './phone-assets.js?v=1.4.7';
+import { generateChapter, ensureSummaries, contentLength } from './generation.js?v=1.4.7';
+import { buildMessages } from './prompt.js?v=1.4.7';
 import {
   getAutoRetryLogs,
   clearAutoRetryLogs,
   getAutoRetryRuntimeState,
   forceStopAutoRetry,
-} from './auto-retry.js?v=1.4.6';
-import { errorRecord } from './errors.js?v=1.4.6';
-import { categoryFiles, makeZip, download } from './archive.js?v=1.4.6';
-import { canExportText, storyHtmlFile, storyTextFile } from './story-export.js?v=1.4.6';
-import { normalizeMemorySource } from './baibai-memory.js?v=1.4.6';
+} from './auto-retry.js?v=1.4.7';
+import { errorRecord } from './errors.js?v=1.4.7';
+import { categoryFiles, makeZip, download } from './archive.js?v=1.4.7';
+import { canExportText, storyHtmlFile, storyTextFile } from './story-export.js?v=1.4.7';
+import { normalizeMemorySource } from './baibai-memory.js?v=1.4.7';
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -2624,21 +2624,21 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
           return el('div', { style: 'margin-top:10px' },
             sourceRow('记忆插件', sourceSelect),
             el('div', { class: 'context-row', style: 'margin-top:6px' },
-              el('label', { class: 'check-row' }, el('input', {
+              el('label', { class: 'check-row', title: '从直发楼层窗口之前的更早楼层中，根据番外要求/话题自动召回重要前情、约定与伏笔' }, el('input', {
                 type: 'checkbox',
                 checked: enableRecall,
                 disabled: memSource === 'off',
                 onChange: e => { update('memoryEnableRecall', e.target.checked); render(); },
-              }), '启用按题召回（结合番外要求召回相关记忆与主线）'),
-              el('label', { style: 'display:inline-flex;align-items:center;gap:4px' },
-                '最近',
+              }), '启用窗口外记忆召回'),
+              el('label', { style: 'display:inline-flex;align-items:center;gap:4px', title: '直接完整发送的最近记忆楼层数；在此之前的更早楼层将自动作为召回候选池' },
+                '直发最近',
                 el('input', {
                   type: 'number',
                   min: 0,
                   max: 100000,
                   value: summaryFloors,
                   disabled: memSource === 'off',
-                  'aria-label': '最近记忆摘要楼层数',
+                  'aria-label': '直接发送的最近记忆楼层数',
                   onChange: e => {
                     const raw = e.target.value;
                     const n = raw === '' ? 0 : Math.min(100000, Math.max(0, Math.floor(Number(raw) || 0)));
@@ -2647,10 +2647,10 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
                     render();
                   },
                 }),
-                '楼摘要'
+                '楼'
               ),
-              button('查看已调用记忆', openMemoryInspector, { class: 'outline', disabled: memSource === 'off', title: '查看当前调用的记忆、召回结果、人物关系与主线事项' }),
-              el('small', { style: 'flex-basis:100%' }, memSource === 'off' ? '已关闭记忆插件读取' : `${bbInfo.text}（摘要楼数填 0 不附带楼层摘要，仍保留人物关系、主线与召回）`)
+              button('查看已调用记忆', openMemoryInspector, { class: 'outline', disabled: memSource === 'off', title: '查看当前直接发送的最近楼层、从更早楼层召回的内容、人物关系与主线事项' }),
+              el('small', { style: 'flex-basis:100%' }, memSource === 'off' ? '已关闭记忆插件读取' : `${bbInfo.text}（逻辑：直发最近 X 楼记忆；在此之前更早的楼层若开启召回，将按话题关键词从历史池中精准召回前情、约定与主线）`)
             )
           );
         })()),

@@ -4,7 +4,8 @@ import {
   readMyriadKnotsMemory,
   readMyriadKnotsStructured,
   inspectMyriadKnotsStatus,
-} from './myriad-knots-memory.js?v=1.4.6';
+} from './myriad-knots-memory.js?v=1.4.7';
+import { splitRecentAndOlder, bm25RecallOlder } from './memory-recall.js?v=1.4.7';
 
 export const MEMORY_SOURCE_MODES = Object.freeze(['auto', 'myriad_knots', 'baibai', 'both', 'off']);
 
@@ -232,13 +233,42 @@ function formatBaiBaiSections(snapshot, history, options = {}) {
     });
   }
 
-  // 5) Timeline events
+  // 5) Timeline events: partition into recent window vs older recallable pool
   const maxFloorsNum = Number(options?.maxSummaryFloors);
   const rawTimeline = Array.isArray(snapshot?.timeline) ? snapshot.timeline : [];
-  const slicedTimeline = (options?.maxSummaryFloors !== undefined && Number.isFinite(maxFloorsNum))
-    ? (maxFloorsNum <= 0 ? [] : rawTimeline.slice(-Math.floor(maxFloorsNum)))
-    : rawTimeline;
-  const timelineLines = slicedTimeline.map(ev => {
+  const validTimeline = rawTimeline.filter(Boolean);
+  const { older: olderTimeline, recent: recentTimeline } = splitRecentAndOlder(validTimeline, maxFloorsNum);
+
+  let recalledTimelineHits = [];
+  if (options.enableRecall !== false && olderTimeline.length && query) {
+    recalledTimelineHits = bm25RecallOlder(olderTimeline, {
+      query,
+      focusQuery: options.focusQuery || '',
+      limit: 12,
+      getText: ev => typeof ev === 'string' ? ev : [ev?.time || ev?.date, ev?.title || ev?.event, ev?.summary || ev?.description || ev?.detail].filter(Boolean).join('：'),
+    });
+  }
+
+  if (recalledTimelineHits.length) {
+    recallUsed = true;
+    const recalledLines = recalledTimelineHits.map(h => {
+      const ev = h.item;
+      if (typeof ev === 'string') return `- [更早事件召回] ${ev.trim()}`;
+      const when = normalizeText(ev?.time || ev?.date || '');
+      const title = normalizeText(ev?.title || ev?.event || ev?.summary || ev?.description || '');
+      return `- [更早事件召回${when ? ` · ${when}` : ''}] ${bounded(title, 200)}`;
+    }).filter(Boolean);
+    sections.push({
+      plugin: 'baibai',
+      pluginName: '柏宝书',
+      id: 'recall_timeline',
+      title: `更早事件召回（从前 ${olderTimeline.length} 条中命中 ${recalledTimelineHits.length} 条）`,
+      count: recalledTimelineHits.length,
+      text: bounded(recalledLines.join('\n'), 5000),
+    });
+  }
+
+  const timelineLines = recentTimeline.map(ev => {
     if (typeof ev === 'string') return `- ${ev.trim()}`;
     if (!ev || typeof ev !== 'object') return '';
     const when = normalizeText(ev.time || ev.date || '');
@@ -251,7 +281,7 @@ function formatBaiBaiSections(snapshot, history, options = {}) {
       plugin: 'baibai',
       pluginName: '柏宝书',
       id: 'timeline',
-      title: '事件时间线（柏宝书）',
+      title: `最近事件时间线（直发最近 ${recentTimeline.length} / 共 ${validTimeline.length} 条）`,
       count: timelineLines.length,
       text: bounded(timelineLines.join('\n'), 5000),
     });
@@ -280,15 +310,42 @@ function formatBaiBaiSections(snapshot, history, options = {}) {
     });
   }
 
-  // 7) Compressed history summary
-  if (trimmedHistory) {
+  // 7) Compressed history summary: partition into recent window vs older recallable pool
+  const rawHistoryParagraphs = rawHistoryText.replace(/\r\n/g, '\n').split(/\n\s*\n+/).map(p => p.trim()).filter(Boolean);
+  const { older: olderHistory, recent: recentHistory } = splitRecentAndOlder(rawHistoryParagraphs, maxFloorsNum);
+
+  let recalledHistoryHits = [];
+  if (options.enableRecall !== false && olderHistory.length && query) {
+    recalledHistoryHits = bm25RecallOlder(olderHistory, {
+      query,
+      focusQuery: options.focusQuery || '',
+      limit: 8,
+      getText: p => p,
+    });
+  }
+
+  if (recalledHistoryHits.length) {
+    recallUsed = true;
+    const recalledHistLines = recalledHistoryHits.map(h => `- [更早剧情召回] ${bounded(h.item, 350)}`);
+    sections.push({
+      plugin: 'baibai',
+      pluginName: '柏宝书',
+      id: 'recall_history',
+      title: `更早剧情召回（从前 ${olderHistory.length} 段中命中 ${recalledHistoryHits.length} 段）`,
+      count: recalledHistoryHits.length,
+      text: bounded(recalledHistLines.join('\n\n'), 6000),
+    });
+  }
+
+  if (recentHistory.length) {
+    const recentHistText = recentHistory.join('\n\n');
     sections.push({
       plugin: 'baibai',
       pluginName: '柏宝书',
       id: 'floors',
-      title: '历史压缩剧情（柏宝书）',
-      count: trimmedHistory.split(/\n+/).filter(Boolean).length,
-      text: bounded(trimmedHistory, 10000),
+      title: `直接发送的近期剧情（最近 ${recentHistory.length} / 共 ${rawHistoryParagraphs.length} 段）`,
+      count: recentHistory.length,
+      text: bounded(recentHistText, 10000),
     });
   }
 

@@ -1,4 +1,4 @@
-const FALLBACK_VERSION = '1.4.6';
+const FALLBACK_VERSION = '1.4.7';
 const LAST_VERSION_KEY = 'shunxi.runtime.lastVersion.v1';
 
 async function resolveLiveVersion() {
