@@ -1,15 +1,17 @@
-import { ServerLibrary } from './sync-remote.js?v=1.4.3';
-import { clone, id } from './model.js?v=1.4.3';
-import { mountExtensionPanel } from './extension-panel.js?v=1.4.3';
-import { mountWandEntry } from './wand-entry.js?v=1.4.3';
-import { normalizeRegexRules, stripDefaultFilters } from './preset-regex.js?v=1.4.3';
+import { ServerLibrary } from './sync-remote.js?v=1.4.4';
+import { clone, id } from './model.js?v=1.4.4';
+import { mountExtensionPanel } from './extension-panel.js?v=1.4.4';
+import { mountWandEntry } from './wand-entry.js?v=1.4.4';
+import { normalizeRegexRules, stripDefaultFilters } from './preset-regex.js?v=1.4.4';
 import {
   readBaiBaiMemory,
   inspectBaiBaiStatus,
   readPluginMemory,
+  readPluginMemoryStructured,
   inspectPluginMemoryStatus,
   hasInjectedPluginMemory,
-} from './baibai-memory.js?v=1.4.3';
+  normalizeMemorySource,
+} from './baibai-memory.js?v=1.4.4';
 import {
   executeWithAutoRetry,
   createMainChatAutoRetryBridge,
@@ -17,7 +19,7 @@ import {
   clearAutoRetryLogs,
   getAutoRetryRuntimeState,
   forceStopAutoRetry,
-} from './auto-retry.js?v=1.4.3';
+} from './auto-retry.js?v=1.4.4';
 
 export function normalizeEndpoint(value) {
   let url;
@@ -148,6 +150,9 @@ export class TavernHost {
   }
   readBaiBaiMemory(options = {}) {
     return readPluginMemory(globalThis, options);
+  }
+  async readPluginMemoryStructured(options = {}) {
+    return readPluginMemoryStructured(globalThis, options);
   }
   inspectBaiBaiStatus(options = {}) {
     return inspectPluginMemoryStatus(globalThis, options);
@@ -335,9 +340,25 @@ export class TavernHost {
     const genType = isShortTask ? 'quiet' : (/续写|补写/.test(stage) ? 'continue' : 'normal');
     const effMaxTokens = Number(settings?.maxTokens) === 60000 ? 32768 : (Number(settings?.maxTokens) || 32768);
     const originalWarnings = Array.isArray(messages?.warnings) ? [...messages.warnings] : [];
-    const memory = (!isConnectionTest && settings?.readBaiBaiMemory !== false && !hasInjectedPluginMemory(messages))
-      ? readPluginMemory(globalThis, { maxSummaryFloors: settings?.memorySummaryFloors })
-      : null;
+    const memorySource = normalizeMemorySource(settings);
+    let memory = null;
+    if (!isConnectionTest && memorySource !== 'off' && !hasInjectedPluginMemory(messages)) {
+      const userMsgs = (Array.isArray(messages) ? messages : [])
+        .filter(m => m?.role === 'user' && typeof m.content === 'string' && m.content.trim())
+        .map(m => m.content.trim());
+      const focusQuery = (userMsgs.at(-1) || '').slice(0, 2000);
+      const query = [...new Set([userMsgs[0] || '', userMsgs.at(-1) || ''].filter(Boolean))].join('\n').slice(0, 8000);
+      const participantNames = [snapshot?.character?.name, snapshot?.persona?.name].filter(Boolean);
+      const structured = await readPluginMemoryStructured(globalThis, {
+        source: memorySource,
+        maxSummaryFloors: settings?.memorySummaryFloors,
+        enableRecall: settings?.memoryEnableRecall !== false,
+        query,
+        focusQuery,
+        participantNames,
+      });
+      memory = structured?.promptMessage || null;
+    }
     if (memory) {
       messages = [memory, ...messages];
       if (originalWarnings.length) messages.warnings = originalWarnings;

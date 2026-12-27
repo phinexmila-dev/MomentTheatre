@@ -1,10 +1,10 @@
-import { mount } from './src/app.js?v=1.4.3';
-import { TavernHost } from './src/host.js?v=1.4.3';
+import { mount } from './src/app.js?v=1.4.4';
+import { TavernHost } from './src/host.js?v=1.4.4';
 
 let starting = false;
 async function start() {
   const existingRoot = document.getElementById('shunxi-extension-root');
-  if (existingRoot && existingRoot.dataset.version !== '1.4.3') {
+  if (existingRoot && existingRoot.dataset.version !== '1.4.4') {
     try { await globalThis.__shunxiController__?.dispose?.(); } catch {}
     try { existingRoot.remove(); } catch {}
     starting = false;
