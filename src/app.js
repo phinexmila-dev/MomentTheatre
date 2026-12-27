@@ -1,44 +1,44 @@
-import { readStickerFiles, localStickerUrl } from './sticker-files.js?v=1.4.7';
-import { phoneAppearance, avatarUrl, avatarFile, checkAvatarImage } from './phone-appearance.js?v=1.4.7';
-import { libraryBackup, restoreLibraryBackup } from './library-backup.js?v=1.4.7';
-import { limitDraftStories } from './draft-retention.js?v=1.4.7';
-import { readerFullscreen, readingIcon } from './reader-fullscreen.js?v=1.4.7';
-import { USER_AVATAR, CHAR_AVATAR } from './avatar-data.js?v=1.4.7';
-import { installLauncherStyle } from './launcher.js?v=1.4.7';
-import { completionSound } from './completion-sound.js?v=1.4.7';
-import { filterScripts, newScriptDraft, saveScriptDraft, scriptModeLabel, scriptToPrompt, parseTags, parseScriptImport, prepareScriptImport, formatScriptExport } from './scripts.js?v=1.4.7';
-import { migrateStickerCatalogue } from './default-stickers.js?v=1.4.7';
-import { htmlFilterRules } from './html-filters.js?v=1.4.7';
-import { probeConnection } from './connection-test.js?v=1.4.7';
-import { LibrarySync, sharedState, applyShared, equalSync } from './library-sync.js?v=1.4.7';
-import { AutoSync } from './auto-sync.js?v=1.4.7';
-import { readerToken } from './regex-card.js?v=1.4.7';
-import { syncCharacterBooks } from './character-sources.js?v=1.4.7';
-import { ReaderAssets } from './reader-assets.js?v=1.4.7';
-import { defaultRegexSelection, selectedRegexRules, extractThinkingBlocks, parseThinkTagList } from './preset-regex.js?v=1.4.7';
-import { generateTitle } from './story-title.js?v=1.4.7';
-import { parsePhoneReport, serializePhone, safeStickerUrl, editablePhoneText, savePhoneEdit, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.7';
-import { PROSE_PREVIEW_TITLE, PROSE_PREVIEW_CONTENT } from './theme-preview.js?v=1.4.7';
-import { VERSION, modeLabel, clone, id, newStory, appendChapter, snapshotChapterSwipe, invalidateSummaries, removeCategory, filterStories } from './model.js?v=1.4.7';
-import { LibraryStore } from './storage.js?v=1.4.7';
-import { BUILTIN_THEMES, validateTheme, resolveTheme, captureReadingTheme, resolveChapterTheme, removeImportedTheme } from './themes.js?v=1.4.7';
-import { renderReader, buildTypographyCss } from './reader.js?v=1.4.7';
-import { proseDiagnosticText, originalProse } from './prose-diagnostics.js?v=1.4.7';
-import { cleanHtml, htmlIssue, htmlDocument, HTML_SANDBOX } from './html-work.js?v=1.4.7';
-import { PHONE_EXAMPLES } from './phone-examples.js?v=1.4.7';
-import { phoneIcon } from './phone-assets.js?v=1.4.7';
-import { generateChapter, ensureSummaries, contentLength } from './generation.js?v=1.4.7';
-import { buildMessages } from './prompt.js?v=1.4.7';
+import { readStickerFiles, localStickerUrl } from './sticker-files.js?v=1.4.8';
+import { phoneAppearance, avatarUrl, avatarFile, checkAvatarImage } from './phone-appearance.js?v=1.4.8';
+import { libraryBackup, restoreLibraryBackup } from './library-backup.js?v=1.4.8';
+import { limitDraftStories } from './draft-retention.js?v=1.4.8';
+import { readerFullscreen, readingIcon } from './reader-fullscreen.js?v=1.4.8';
+import { USER_AVATAR, CHAR_AVATAR } from './avatar-data.js?v=1.4.8';
+import { installLauncherStyle } from './launcher.js?v=1.4.8';
+import { completionSound } from './completion-sound.js?v=1.4.8';
+import { filterScripts, newScriptDraft, saveScriptDraft, scriptModeLabel, scriptToPrompt, parseTags, parseScriptImport, prepareScriptImport, formatScriptExport } from './scripts.js?v=1.4.8';
+import { migrateStickerCatalogue } from './default-stickers.js?v=1.4.8';
+import { htmlFilterRules } from './html-filters.js?v=1.4.8';
+import { probeConnection } from './connection-test.js?v=1.4.8';
+import { LibrarySync, sharedState, applyShared, equalSync } from './library-sync.js?v=1.4.8';
+import { AutoSync } from './auto-sync.js?v=1.4.8';
+import { readerToken } from './regex-card.js?v=1.4.8';
+import { syncCharacterBooks } from './character-sources.js?v=1.4.8';
+import { ReaderAssets } from './reader-assets.js?v=1.4.8';
+import { defaultRegexSelection, selectedRegexRules, extractThinkingBlocks, parseThinkTagList } from './preset-regex.js?v=1.4.8';
+import { generateTitle } from './story-title.js?v=1.4.8';
+import { parsePhoneReport, serializePhone, safeStickerUrl, editablePhoneText, savePhoneEdit, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.8';
+import { PROSE_PREVIEW_TITLE, PROSE_PREVIEW_CONTENT } from './theme-preview.js?v=1.4.8';
+import { VERSION, modeLabel, clone, id, newStory, appendChapter, snapshotChapterSwipe, invalidateSummaries, removeCategory, filterStories } from './model.js?v=1.4.8';
+import { LibraryStore } from './storage.js?v=1.4.8';
+import { BUILTIN_THEMES, validateTheme, resolveTheme, captureReadingTheme, resolveChapterTheme, removeImportedTheme } from './themes.js?v=1.4.8';
+import { renderReader, buildTypographyCss } from './reader.js?v=1.4.8';
+import { proseDiagnosticText, originalProse } from './prose-diagnostics.js?v=1.4.8';
+import { cleanHtml, htmlIssue, htmlDocument, HTML_SANDBOX } from './html-work.js?v=1.4.8';
+import { PHONE_EXAMPLES } from './phone-examples.js?v=1.4.8';
+import { phoneIcon } from './phone-assets.js?v=1.4.8';
+import { generateChapter, ensureSummaries, contentLength } from './generation.js?v=1.4.8';
+import { buildMessages } from './prompt.js?v=1.4.8';
 import {
   getAutoRetryLogs,
   clearAutoRetryLogs,
   getAutoRetryRuntimeState,
   forceStopAutoRetry,
-} from './auto-retry.js?v=1.4.7';
-import { errorRecord } from './errors.js?v=1.4.7';
-import { categoryFiles, makeZip, download } from './archive.js?v=1.4.7';
-import { canExportText, storyHtmlFile, storyTextFile } from './story-export.js?v=1.4.7';
-import { normalizeMemorySource } from './baibai-memory.js?v=1.4.7';
+} from './auto-retry.js?v=1.4.8';
+import { errorRecord } from './errors.js?v=1.4.8';
+import { categoryFiles, makeZip, download } from './archive.js?v=1.4.8';
+import { canExportText, storyHtmlFile, storyTextFile } from './story-export.js?v=1.4.8';
+import { normalizeMemorySource } from './baibai-memory.js?v=1.4.8';
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -2177,21 +2177,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
       if (snap?.characterKey) {
         livePromptRegex.push(...selectedRegexRules({ key: snap.characterKey, rules: snap.characterRegex || [] }, s, 'regexCharacters'));
       }
-      let msgs = buildMessages({
-        snapshot: snap,
-        prompt: promptText,
-        mode,
-        chapters,
-        instruction,
-        words: s.words || 5000,
-        targetMessages: target,
-        stickers: s.stickers,
-        summary: summaryObj,
-        thinkTags: s.thinkTags || '',
-        promptRegex: livePromptRegex,
-      });
-      const builtWarnings = Array.isArray(msgs.warnings) ? [...msgs.warnings] : [];
-      const memSource = normalizeMemorySource(s);
+      let bbMem = null;
       if (memSource !== 'off') {
         const queryStr = [promptText, instruction].filter(Boolean).join('\n').slice(0, 8000);
         const focusStr = (instruction || promptText || '').slice(0, 2000);
@@ -2204,11 +2190,31 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
           focusQuery: focusStr,
           participantNames: participants,
         });
-        const bbMem = structured?.promptMessage || null;
-        if (bbMem) {
-          msgs = [bbMem, ...msgs];
-          if (builtWarnings.length) msgs.warnings = builtWarnings;
-        }
+        bbMem = structured?.promptMessage || null;
+      }
+      let msgs = buildMessages({
+        snapshot: snap,
+        prompt: promptText,
+        mode,
+        chapters,
+        instruction,
+        words: s.words || 5000,
+        targetMessages: target,
+        stickers: s.stickers,
+        summary: summaryObj,
+        thinkTags: s.thinkTags || '',
+        promptRegex: livePromptRegex,
+        pluginMemory: bbMem,
+      });
+      const builtWarnings = Array.isArray(msgs.warnings) ? [...msgs.warnings] : [];
+      if (bbMem && !hasInjectedPluginMemory(msgs)) {
+        const charWords = [snap?.character?.description, snap?.character?.personality, snap?.character?.scenario].filter(Boolean);
+        const afterItem = msgs.find(m => m.role === 'system' && charWords.some(w => m.content?.includes(w?.slice(0, 40))));
+        const lastCharIdx = afterItem ? msgs.lastIndexOf(afterItem) : -1;
+        const firstChatIdx = msgs.findIndex(m => m.role === 'user');
+        const insertPos = lastCharIdx >= 0 ? lastCharIdx + 1 : (firstChatIdx >= 0 ? firstChatIdx : msgs.length);
+        msgs.splice(insertPos, 0, bbMem);
+        if (builtWarnings.length) msgs.warnings = builtWarnings;
       }
       const rawPayload = {
         model: s.apiMode === 'independent' ? (s.model || 'custom-model') : (catalog.mainApi || 'main-api-model'),

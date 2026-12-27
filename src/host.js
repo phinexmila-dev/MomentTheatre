@@ -1,8 +1,8 @@
-import { ServerLibrary } from './sync-remote.js?v=1.4.7';
-import { clone, id } from './model.js?v=1.4.7';
-import { mountExtensionPanel } from './extension-panel.js?v=1.4.7';
-import { mountWandEntry } from './wand-entry.js?v=1.4.7';
-import { normalizeRegexRules, stripDefaultFilters } from './preset-regex.js?v=1.4.7';
+import { ServerLibrary } from './sync-remote.js?v=1.4.8';
+import { clone, id } from './model.js?v=1.4.8';
+import { mountExtensionPanel } from './extension-panel.js?v=1.4.8';
+import { mountWandEntry } from './wand-entry.js?v=1.4.8';
+import { normalizeRegexRules, stripDefaultFilters } from './preset-regex.js?v=1.4.8';
 import {
   readBaiBaiMemory,
   inspectBaiBaiStatus,
@@ -11,7 +11,7 @@ import {
   inspectPluginMemoryStatus,
   hasInjectedPluginMemory,
   normalizeMemorySource,
-} from './baibai-memory.js?v=1.4.7';
+} from './baibai-memory.js?v=1.4.8';
 import {
   executeWithAutoRetry,
   createMainChatAutoRetryBridge,
@@ -19,7 +19,7 @@ import {
   clearAutoRetryLogs,
   getAutoRetryRuntimeState,
   forceStopAutoRetry,
-} from './auto-retry.js?v=1.4.7';
+} from './auto-retry.js?v=1.4.8';
 
 export function normalizeEndpoint(value) {
   let url;
@@ -359,8 +359,21 @@ export class TavernHost {
       });
       memory = structured?.promptMessage || null;
     }
-    if (memory) {
-      messages = [memory, ...messages];
+    if (memory && !hasInjectedPluginMemory(messages)) {
+      // Find worldInfoAfter or first user/history boundary to insert between char info and worldInfoAfter
+      const charWords = [snapshot?.character?.description, snapshot?.character?.personality, snapshot?.character?.scenario].filter(Boolean);
+      const afterItem = (Array.isArray(messages) ? messages : []).find(m => m.role === 'system' && charWords.some(w => m.content?.includes(w?.slice(0, 40))));
+      const lastCharIdx = afterItem ? messages.lastIndexOf(afterItem) : -1;
+      const firstChatIdx = messages.findIndex(m => m.role === 'user');
+      let insertPos = -1;
+      if (lastCharIdx >= 0) {
+        insertPos = lastCharIdx + 1;
+      } else if (firstChatIdx >= 0) {
+        insertPos = firstChatIdx;
+      } else {
+        insertPos = messages.length;
+      }
+      messages.splice(insertPos, 0, memory);
       if (originalWarnings.length) messages.warnings = originalWarnings;
     }
 

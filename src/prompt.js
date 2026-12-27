@@ -1,8 +1,9 @@
-import { phonePrompt, parsePhoneReport, serializePhone } from './phone-format.js?v=1.4.7';
-import { HTML_PROMPT, HTML_CONTINUE_PROMPT, summarizeHtmlForContext } from './html-work.js?v=1.4.7';
-import { expandPrompt, macroContext } from './prompt-macros.js?v=1.4.7';
-import { shouldTrigger, promptRole, injectHistory } from './prompt-injection.js?v=1.4.7';
-import { stripDefaultFilters, applyPromptRegex } from './preset-regex.js?v=1.4.7';
+import { phonePrompt, parsePhoneReport, serializePhone } from './phone-format.js?v=1.4.8';
+import { HTML_PROMPT, HTML_CONTINUE_PROMPT, summarizeHtmlForContext } from './html-work.js?v=1.4.8';
+import { expandPrompt, macroContext } from './prompt-macros.js?v=1.4.8';
+import { shouldTrigger, promptRole, injectHistory } from './prompt-injection.js?v=1.4.8';
+import { stripDefaultFilters, applyPromptRegex } from './preset-regex.js?v=1.4.8';
+import { hasInjectedPluginMemory } from './baibai-memory.js?v=1.4.8';
 
 const string = value => typeof value === 'string' ? value : '';
 
@@ -65,7 +66,7 @@ export function selectWorldEntries(books, corpus, snapshot, macros = macroContex
   }
   return selected.sort((a, b) => b.order - a.order);
 }
-export function buildMessages({ snapshot, prompt, mode, chapters = [], instruction = '', words = 5000, targetMessages = 50, summary = null, stickers = [], allowRetract = false, maxInputChars = Infinity, thinkTags = '', priorContent = '', continuePrompt = '', promptRegex = [] }) {
+export function buildMessages({ snapshot, prompt, mode, chapters = [], instruction = '', words = 5000, targetMessages = 50, summary = null, stickers = [], allowRetract = false, maxInputChars = Infinity, thinkTags = '', priorContent = '', continuePrompt = '', promptRegex = [], pluginMemory = null }) {
   if (!snapshot) throw new Error('这篇番外缺少人物资料，请重新选择资料后创建。');
   const macros = macroContext();
   const c = snapshot.character || {}, u = snapshot.persona || {};
@@ -161,8 +162,14 @@ export function buildMessages({ snapshot, prompt, mode, chapters = [], instructi
       } else messages.push({ role, content });
     }
   } else {
-    for (const key of ['worldInfoBefore', 'charDescription', 'charPersonality', 'scenario', 'personaDescription', 'dialogueExamples', 'worldInfoAfter']) {
+    for (const key of ['worldInfoBefore', 'charDescription', 'charPersonality', 'scenario', 'personaDescription', 'dialogueExamples']) {
       if (blocks[key]) messages.push({ role: 'system', content: blocks[key] });
+    }
+    if (pluginMemory?.content?.trim()) {
+      messages.push({ role: 'system', content: pluginMemory.content });
+    }
+    if (blocks.worldInfoAfter) {
+      messages.push({ role: 'system', content: blocks.worldInfoAfter });
     }
     if (c.system_prompt) messages.push({ role: 'system', content: expand(c.system_prompt, snapshot, macros) });
   }
@@ -176,6 +183,25 @@ export function buildMessages({ snapshot, prompt, mode, chapters = [], instructi
       .map(key=>({role:'system',content:blocks[key]}));
     const position=historyAdded?messages.indexOf(historySlot):messages.length;
     messages.splice(position,0,...missing);
+  }
+  // Inject plugin memory precisely between character definitions (char info / scenario / persona / dialogue)
+  // and worldInfoAfter (世界书后置资料). If worldInfoAfter exists, insert immediately before it;
+  // otherwise, place immediately before chatHistory (or end of system definitions).
+  if (pluginMemory?.content?.trim() && !hasInjectedPluginMemory(messages)) {
+    const memoryMsg = { role: 'system', content: pluginMemory.content };
+    const afterIdx = messages.findIndex(m => m.content === blocks.worldInfoAfter && blocks.worldInfoAfter);
+    if (afterIdx >= 0) {
+      messages.splice(afterIdx, 0, memoryMsg);
+    } else {
+      const histIdx = messages.indexOf(historySlot);
+      if (histIdx >= 0) {
+        messages.splice(histIdx, 0, memoryMsg);
+      } else {
+        const lastSysIdx = messages.findLastIndex(m => m.role === 'system');
+        if (lastSysIdx >= 0) messages.splice(lastSysIdx + 1, 0, memoryMsg);
+        else messages.push(memoryMsg);
+      }
+    }
   }
   let processedHistory = history;
   if (activePromptRegex.length) {

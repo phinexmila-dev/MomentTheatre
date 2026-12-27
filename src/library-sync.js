@@ -1,6 +1,6 @@
-import {emptyState,normalizeState,clone,id} from './model.js?v=1.4.7';
-import {canonical,sha256} from './sync-integrity.js?v=1.4.7';
-import {limitDraftStories} from './draft-retention.js?v=1.4.7';
+import {emptyState,normalizeState,clone,id} from './model.js?v=1.4.8';
+import {canonical,sha256} from './sync-integrity.js?v=1.4.8';
+import {limitDraftStories} from './draft-retention.js?v=1.4.8';
 
 export const LOCAL_SETTINGS = ['launcher','launcherEnabled','character','persona','books','bookCharacter','stickerDraft','stickerBatchDraft','autoSync','autoTopUp','autoSummary','readBaiBaiMemory','memoryPluginSource','memoryEnableRecall','memorySummaryFloors','thinkTags','readerFontSize','readerLineHeight','autoRetryEnabled','autoRetryMaxCount','autoRetryMinLength','autoRetryDelay','autoRetryTimeout','autoRetryTailEnabled','autoRetryTailPattern','autoRetryMainChat'];
 export const equalSync = (a,b) => canonical(a) === canonical(b);
