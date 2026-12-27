@@ -1,9 +1,9 @@
-import { phonePrompt, parsePhoneReport, serializePhone } from './phone-format.js?v=1.4.8';
-import { HTML_PROMPT, HTML_CONTINUE_PROMPT, summarizeHtmlForContext } from './html-work.js?v=1.4.8';
-import { expandPrompt, macroContext } from './prompt-macros.js?v=1.4.8';
-import { shouldTrigger, promptRole, injectHistory } from './prompt-injection.js?v=1.4.8';
-import { stripDefaultFilters, applyPromptRegex } from './preset-regex.js?v=1.4.8';
-import { hasInjectedPluginMemory } from './baibai-memory.js?v=1.4.8';
+import { phonePrompt, parsePhoneReport, serializePhone } from './phone-format.js?v=1.4.9';
+import { HTML_PROMPT, HTML_CONTINUE_PROMPT, summarizeHtmlForContext } from './html-work.js?v=1.4.9';
+import { expandPrompt, macroContext } from './prompt-macros.js?v=1.4.9';
+import { shouldTrigger, promptRole, injectHistory } from './prompt-injection.js?v=1.4.9';
+import { stripDefaultFilters, applyPromptRegex } from './preset-regex.js?v=1.4.9';
+import { hasInjectedPluginMemory } from './baibai-memory.js?v=1.4.9';
 
 const string = value => typeof value === 'string' ? value : '';
 
@@ -66,7 +66,27 @@ export function selectWorldEntries(books, corpus, snapshot, macros = macroContex
   }
   return selected.sort((a, b) => b.order - a.order);
 }
-export function buildMessages({ snapshot, prompt, mode, chapters = [], instruction = '', words = 5000, targetMessages = 50, summary = null, stickers = [], allowRetract = false, maxInputChars = Infinity, thinkTags = '', priorContent = '', continuePrompt = '', promptRegex = [], pluginMemory = null }) {
+export const MEMORY_INJECT_POSITIONS = Object.freeze([
+  'top',
+  'before_char',
+  'after_char',
+  'after_wi_after',
+  'before_history',
+  'in_chat',
+]);
+
+export function normalizeMemoryInjectConfig(input = {}) {
+  const s = input && typeof input === 'object' ? input : {};
+  const rawPos = s.position ?? s.memoryInjectPosition;
+  const position = MEMORY_INJECT_POSITIONS.includes(rawPos) ? rawPos : 'after_char';
+  const rawRole = s.role ?? s.memoryInjectRole;
+  const role = promptRole(rawRole);
+  const rawDepth = Number(s.depth ?? s.memoryInjectDepth);
+  const depth = Number.isFinite(rawDepth) ? Math.min(100, Math.max(0, Math.floor(rawDepth))) : 4;
+  return { position, role, depth };
+}
+
+export function buildMessages({ snapshot, prompt, mode, chapters = [], instruction = '', words = 5000, targetMessages = 50, summary = null, stickers = [], allowRetract = false, maxInputChars = Infinity, thinkTags = '', priorContent = '', continuePrompt = '', promptRegex = [], pluginMemory = null, memoryInject = null }) {
   if (!snapshot) throw new Error('这篇番外缺少人物资料，请重新选择资料后创建。');
   const macros = macroContext();
   const c = snapshot.character || {}, u = snapshot.persona || {};
@@ -162,14 +182,8 @@ export function buildMessages({ snapshot, prompt, mode, chapters = [], instructi
       } else messages.push({ role, content });
     }
   } else {
-    for (const key of ['worldInfoBefore', 'charDescription', 'charPersonality', 'scenario', 'personaDescription', 'dialogueExamples']) {
+    for (const key of ['worldInfoBefore', 'charDescription', 'charPersonality', 'scenario', 'personaDescription', 'dialogueExamples', 'worldInfoAfter']) {
       if (blocks[key]) messages.push({ role: 'system', content: blocks[key] });
-    }
-    if (pluginMemory?.content?.trim()) {
-      messages.push({ role: 'system', content: pluginMemory.content });
-    }
-    if (blocks.worldInfoAfter) {
-      messages.push({ role: 'system', content: blocks.worldInfoAfter });
     }
     if (c.system_prompt) messages.push({ role: 'system', content: expand(c.system_prompt, snapshot, macros) });
   }
@@ -184,22 +198,49 @@ export function buildMessages({ snapshot, prompt, mode, chapters = [], instructi
     const position=historyAdded?messages.indexOf(historySlot):messages.length;
     messages.splice(position,0,...missing);
   }
-  // Inject plugin memory precisely between character definitions (char info / scenario / persona / dialogue)
-  // and worldInfoAfter (世界书后置资料). If worldInfoAfter exists, insert immediately before it;
-  // otherwise, place immediately before chatHistory (or end of system definitions).
+  // Inject plugin memory according to user-selected position / role / depth.
+  const injectCfg = normalizeMemoryInjectConfig(memoryInject || {});
   if (pluginMemory?.content?.trim() && !hasInjectedPluginMemory(messages)) {
-    const memoryMsg = { role: 'system', content: pluginMemory.content };
-    const afterIdx = messages.findIndex(m => m.content === blocks.worldInfoAfter && blocks.worldInfoAfter);
-    if (afterIdx >= 0) {
-      messages.splice(afterIdx, 0, memoryMsg);
-    } else {
-      const histIdx = messages.indexOf(historySlot);
-      if (histIdx >= 0) {
-        messages.splice(histIdx, 0, memoryMsg);
+    const memoryMsg = { role: injectCfg.role, content: pluginMemory.content };
+    const findBlockIdx = (keys) => messages.findIndex(m => m && !m.history && keys.some(k => blocks[k]?.trim() && m.content === blocks[k]));
+    const findLastBlockIdx = (keys) => messages.findLastIndex(m => m && !m.history && keys.some(k => blocks[k]?.trim() && m.content === blocks[k]));
+    const histIdx = historyAdded ? messages.indexOf(historySlot) : -1;
+    const beforeHistoryPos = () => {
+      if (histIdx >= 0) return histIdx;
+      const lastSys = messages.findLastIndex(m => m.role === 'system');
+      return lastSys >= 0 ? lastSys + 1 : messages.length;
+    };
+
+    if (injectCfg.position === 'in_chat') {
+      injections.push({ content: memoryMsg.content, role: memoryMsg.role, depth: injectCfg.depth, order: 999 });
+    } else if (injectCfg.position === 'top') {
+      messages.unshift(memoryMsg);
+    } else if (injectCfg.position === 'before_char') {
+      const charIdx = findBlockIdx(['charDescription', 'charPersonality', 'scenario', 'personaDescription', 'dialogueExamples']);
+      if (charIdx >= 0) {
+        messages.splice(charIdx, 0, memoryMsg);
       } else {
-        const lastSysIdx = messages.findLastIndex(m => m.role === 'system');
-        if (lastSysIdx >= 0) messages.splice(lastSysIdx + 1, 0, memoryMsg);
-        else messages.push(memoryMsg);
+        const wiBeforeIdx = findLastBlockIdx(['worldInfoBefore']);
+        messages.splice(wiBeforeIdx >= 0 ? wiBeforeIdx + 1 : beforeHistoryPos(), 0, memoryMsg);
+      }
+    } else if (injectCfg.position === 'after_wi_after') {
+      const wiAfterIdx = findLastBlockIdx(['worldInfoAfter']);
+      if (wiAfterIdx >= 0) {
+        messages.splice(wiAfterIdx + 1, 0, memoryMsg);
+      } else {
+        messages.splice(beforeHistoryPos(), 0, memoryMsg);
+      }
+    } else if (injectCfg.position === 'before_history') {
+      messages.splice(beforeHistoryPos(), 0, memoryMsg);
+    } else {
+      // default: after_char (between char info and worldInfoAfter)
+      const wiAfterIdx = findBlockIdx(['worldInfoAfter']);
+      if (wiAfterIdx >= 0) {
+        messages.splice(wiAfterIdx, 0, memoryMsg);
+      } else {
+        const lastCharIdx = findLastBlockIdx(['charDescription', 'charPersonality', 'scenario', 'personaDescription', 'dialogueExamples']);
+        if (lastCharIdx >= 0) messages.splice(lastCharIdx + 1, 0, memoryMsg);
+        else messages.splice(beforeHistoryPos(), 0, memoryMsg);
       }
     }
   }

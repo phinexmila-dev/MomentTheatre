@@ -1,9 +1,10 @@
-import { parsePhoneReport, serializePhone, resolveMessageStickers, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.8';
-import { extractTitle } from './story-title.js?v=1.4.8';
-import { cleanHtml, htmlIssue } from './html-work.js?v=1.4.8';
-import { parsePhone } from './reader.js?v=1.4.8';
-import { buildMessages } from './prompt.js?v=1.4.8';
-import { stripDefaultFilters } from './preset-regex.js?v=1.4.8';
+import { parsePhoneReport, serializePhone, resolveMessageStickers, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.9';
+import { extractTitle } from './story-title.js?v=1.4.9';
+import { cleanHtml, htmlIssue } from './html-work.js?v=1.4.9';
+import { parsePhone } from './reader.js?v=1.4.9';
+import { buildMessages, normalizeMemoryInjectConfig } from './prompt.js?v=1.4.9';
+import { normalizeMemorySource } from './baibai-memory.js?v=1.4.9';
+import { stripDefaultFilters } from './preset-regex.js?v=1.4.9';
 
 export function stripNonStoryBlocks(text, customThinkTags = '') {
   return stripDefaultFilters(text, customThinkTags)
@@ -62,9 +63,28 @@ export async function ensureSummaries({ story, host, settings, signal, onPhase, 
 }
 
 export async function generateChapter({ host, settings, snapshot, story, prompt, mode, instruction = '', signal, onChunk, onPhase, onWarnings, onTitle, summary, initialContent = '', onSource, promptRegex = [] }) {
+  const memorySource = normalizeMemorySource(settings);
+  const memoryInject = normalizeMemoryInjectConfig(settings);
+  let pluginMemory = null;
+  if (memorySource !== 'off' && typeof host.readPluginMemoryStructured === 'function') {
+    const queryStr = [prompt, instruction].filter(Boolean).join('\n').slice(0, 8000);
+    const focusStr = (instruction || prompt || '').slice(0, 2000);
+    const participantNames = [snapshot?.character?.name, snapshot?.persona?.name].filter(Boolean);
+    try {
+      const structured = await host.readPluginMemoryStructured({
+        source: memorySource,
+        maxSummaryFloors: settings?.memorySummaryFloors,
+        enableRecall: settings?.memoryEnableRecall !== false,
+        query: queryStr,
+        focusQuery: focusStr,
+        participantNames,
+      });
+      pluginMemory = structured?.promptMessage || null;
+    } catch {}
+  }
   if (mode === 'html') {
     const isCont = Boolean(story?.chapters?.length);
-    const messages = buildMessages({ snapshot, prompt, mode, instruction, chapters: story?.chapters || [], summary, promptRegex });
+    const messages = buildMessages({ snapshot, prompt, mode, instruction, chapters: story?.chapters || [], summary, promptRegex, pluginMemory, memoryInject });
     checkInput(messages); signal?.throwIfAborted(); onPhase?.(isCont ? `正在续写第 ${story.chapters.length + 1} 节 HTML…` : '正在生成完整 HTML…');
     const sourceContent = await host.generate({ messages, settings, snapshot, signal, onPhase, stage: isCont ? `续写第 ${story.chapters.length + 1} 节 HTML` : 'HTML 番外生成', onChunk: raw=>{onSource?.(raw);onChunk?.(cleanHtml(raw));} });
     onSource?.(sourceContent);
@@ -78,7 +98,7 @@ export async function generateChapter({ host, settings, snapshot, story, prompt,
   const unit = mode === 'phone' ? '条' : '字';
   const autoTopUp = settings.autoTopUp === true;
   const thinkTags = settings.thinkTags || '';
-  const base = buildMessages({ snapshot, prompt, mode, instruction, chapters: story?.chapters || [], words: settings.words, targetMessages: target, stickers: settings.stickers, summary, thinkTags, promptRegex });
+  const base = buildMessages({ snapshot, prompt, mode, instruction, chapters: story?.chapters || [], words: settings.words, targetMessages: target, stickers: settings.stickers, summary, thinkTags, promptRegex, pluginMemory, memoryInject });
   onWarnings?.(base.warnings || []);
   let sourceContent = '';
   const names = { character: snapshot?.character?.name, persona: snapshot?.persona?.name };
@@ -107,6 +127,7 @@ export async function generateChapter({ host, settings, snapshot, story, prompt,
         snapshot, prompt, mode, instruction, chapters: story?.chapters || [],
         words: settings.words, targetMessages: target, stickers: settings.stickers,
         summary, thinkTags, priorContent: priorClean, continuePrompt: contPrompt, promptRegex,
+        pluginMemory, memoryInject,
       });
     } else onPhase?.(settings.stream === false ? '正在等待完整回复…' : '正在生成…');
     checkInput(messages);

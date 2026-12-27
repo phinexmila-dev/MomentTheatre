@@ -1,8 +1,9 @@
-import { ServerLibrary } from './sync-remote.js?v=1.4.8';
-import { clone, id } from './model.js?v=1.4.8';
-import { mountExtensionPanel } from './extension-panel.js?v=1.4.8';
-import { mountWandEntry } from './wand-entry.js?v=1.4.8';
-import { normalizeRegexRules, stripDefaultFilters } from './preset-regex.js?v=1.4.8';
+import { ServerLibrary } from './sync-remote.js?v=1.4.9';
+import { clone, id } from './model.js?v=1.4.9';
+import { mountExtensionPanel } from './extension-panel.js?v=1.4.9';
+import { mountWandEntry } from './wand-entry.js?v=1.4.9';
+import { normalizeRegexRules, stripDefaultFilters } from './preset-regex.js?v=1.4.9';
+import { normalizeMemoryInjectConfig } from './prompt.js?v=1.4.9';
 import {
   readBaiBaiMemory,
   inspectBaiBaiStatus,
@@ -11,7 +12,7 @@ import {
   inspectPluginMemoryStatus,
   hasInjectedPluginMemory,
   normalizeMemorySource,
-} from './baibai-memory.js?v=1.4.8';
+} from './baibai-memory.js?v=1.4.9';
 import {
   executeWithAutoRetry,
   createMainChatAutoRetryBridge,
@@ -19,7 +20,7 @@ import {
   clearAutoRetryLogs,
   getAutoRetryRuntimeState,
   forceStopAutoRetry,
-} from './auto-retry.js?v=1.4.8';
+} from './auto-retry.js?v=1.4.9';
 
 export function normalizeEndpoint(value) {
   let url;
@@ -360,20 +361,29 @@ export class TavernHost {
       memory = structured?.promptMessage || null;
     }
     if (memory && !hasInjectedPluginMemory(messages)) {
-      // Find worldInfoAfter or first user/history boundary to insert between char info and worldInfoAfter
+      const injectCfg = normalizeMemoryInjectConfig(settings);
+      const memoryMsg = { role: injectCfg.role, content: memory.content };
       const charWords = [snapshot?.character?.description, snapshot?.character?.personality, snapshot?.character?.scenario].filter(Boolean);
-      const afterItem = (Array.isArray(messages) ? messages : []).find(m => m.role === 'system' && charWords.some(w => m.content?.includes(w?.slice(0, 40))));
-      const lastCharIdx = afterItem ? messages.lastIndexOf(afterItem) : -1;
+      const matchChar = m => m?.role === 'system' && charWords.some(w => w && m.content?.includes(w.slice(0, 40)));
+      const firstCharIdx = messages.findIndex(matchChar);
+      const lastCharIdx = messages.findLastIndex(matchChar);
       const firstChatIdx = messages.findIndex(m => m.role === 'user');
-      let insertPos = -1;
-      if (lastCharIdx >= 0) {
-        insertPos = lastCharIdx + 1;
-      } else if (firstChatIdx >= 0) {
-        insertPos = firstChatIdx;
+      if (injectCfg.position === 'top') {
+        messages.unshift(memoryMsg);
+      } else if (injectCfg.position === 'before_char') {
+        const pos = firstCharIdx >= 0 ? firstCharIdx : (firstChatIdx >= 0 ? firstChatIdx : 0);
+        messages.splice(pos, 0, memoryMsg);
+      } else if (injectCfg.position === 'in_chat') {
+        const boundary = Math.max(0, messages.length - injectCfg.depth);
+        messages.splice(boundary, 0, memoryMsg);
+      } else if (injectCfg.position === 'before_history' || injectCfg.position === 'after_wi_after') {
+        const pos = firstChatIdx >= 0 ? firstChatIdx : messages.length;
+        messages.splice(pos, 0, memoryMsg);
       } else {
-        insertPos = messages.length;
+        // default: after_char
+        const pos = lastCharIdx >= 0 ? lastCharIdx + 1 : (firstChatIdx >= 0 ? firstChatIdx : messages.length);
+        messages.splice(pos, 0, memoryMsg);
       }
-      messages.splice(insertPos, 0, memory);
       if (originalWarnings.length) messages.warnings = originalWarnings;
     }
 

@@ -1,44 +1,44 @@
-import { readStickerFiles, localStickerUrl } from './sticker-files.js?v=1.4.8';
-import { phoneAppearance, avatarUrl, avatarFile, checkAvatarImage } from './phone-appearance.js?v=1.4.8';
-import { libraryBackup, restoreLibraryBackup } from './library-backup.js?v=1.4.8';
-import { limitDraftStories } from './draft-retention.js?v=1.4.8';
-import { readerFullscreen, readingIcon } from './reader-fullscreen.js?v=1.4.8';
-import { USER_AVATAR, CHAR_AVATAR } from './avatar-data.js?v=1.4.8';
-import { installLauncherStyle } from './launcher.js?v=1.4.8';
-import { completionSound } from './completion-sound.js?v=1.4.8';
-import { filterScripts, newScriptDraft, saveScriptDraft, scriptModeLabel, scriptToPrompt, parseTags, parseScriptImport, prepareScriptImport, formatScriptExport } from './scripts.js?v=1.4.8';
-import { migrateStickerCatalogue } from './default-stickers.js?v=1.4.8';
-import { htmlFilterRules } from './html-filters.js?v=1.4.8';
-import { probeConnection } from './connection-test.js?v=1.4.8';
-import { LibrarySync, sharedState, applyShared, equalSync } from './library-sync.js?v=1.4.8';
-import { AutoSync } from './auto-sync.js?v=1.4.8';
-import { readerToken } from './regex-card.js?v=1.4.8';
-import { syncCharacterBooks } from './character-sources.js?v=1.4.8';
-import { ReaderAssets } from './reader-assets.js?v=1.4.8';
-import { defaultRegexSelection, selectedRegexRules, extractThinkingBlocks, parseThinkTagList } from './preset-regex.js?v=1.4.8';
-import { generateTitle } from './story-title.js?v=1.4.8';
-import { parsePhoneReport, serializePhone, safeStickerUrl, editablePhoneText, savePhoneEdit, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.8';
-import { PROSE_PREVIEW_TITLE, PROSE_PREVIEW_CONTENT } from './theme-preview.js?v=1.4.8';
-import { VERSION, modeLabel, clone, id, newStory, appendChapter, snapshotChapterSwipe, invalidateSummaries, removeCategory, filterStories } from './model.js?v=1.4.8';
-import { LibraryStore } from './storage.js?v=1.4.8';
-import { BUILTIN_THEMES, validateTheme, resolveTheme, captureReadingTheme, resolveChapterTheme, removeImportedTheme } from './themes.js?v=1.4.8';
-import { renderReader, buildTypographyCss } from './reader.js?v=1.4.8';
-import { proseDiagnosticText, originalProse } from './prose-diagnostics.js?v=1.4.8';
-import { cleanHtml, htmlIssue, htmlDocument, HTML_SANDBOX } from './html-work.js?v=1.4.8';
-import { PHONE_EXAMPLES } from './phone-examples.js?v=1.4.8';
-import { phoneIcon } from './phone-assets.js?v=1.4.8';
-import { generateChapter, ensureSummaries, contentLength } from './generation.js?v=1.4.8';
-import { buildMessages } from './prompt.js?v=1.4.8';
+import { readStickerFiles, localStickerUrl } from './sticker-files.js?v=1.4.9';
+import { phoneAppearance, avatarUrl, avatarFile, checkAvatarImage } from './phone-appearance.js?v=1.4.9';
+import { libraryBackup, restoreLibraryBackup } from './library-backup.js?v=1.4.9';
+import { limitDraftStories } from './draft-retention.js?v=1.4.9';
+import { readerFullscreen, readingIcon } from './reader-fullscreen.js?v=1.4.9';
+import { USER_AVATAR, CHAR_AVATAR } from './avatar-data.js?v=1.4.9';
+import { installLauncherStyle } from './launcher.js?v=1.4.9';
+import { completionSound } from './completion-sound.js?v=1.4.9';
+import { filterScripts, newScriptDraft, saveScriptDraft, scriptModeLabel, scriptToPrompt, parseTags, parseScriptImport, prepareScriptImport, formatScriptExport } from './scripts.js?v=1.4.9';
+import { migrateStickerCatalogue } from './default-stickers.js?v=1.4.9';
+import { htmlFilterRules } from './html-filters.js?v=1.4.9';
+import { probeConnection } from './connection-test.js?v=1.4.9';
+import { LibrarySync, sharedState, applyShared, equalSync } from './library-sync.js?v=1.4.9';
+import { AutoSync } from './auto-sync.js?v=1.4.9';
+import { readerToken } from './regex-card.js?v=1.4.9';
+import { syncCharacterBooks } from './character-sources.js?v=1.4.9';
+import { ReaderAssets } from './reader-assets.js?v=1.4.9';
+import { defaultRegexSelection, selectedRegexRules, extractThinkingBlocks, parseThinkTagList } from './preset-regex.js?v=1.4.9';
+import { generateTitle } from './story-title.js?v=1.4.9';
+import { parsePhoneReport, serializePhone, safeStickerUrl, editablePhoneText, savePhoneEdit, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.9';
+import { PROSE_PREVIEW_TITLE, PROSE_PREVIEW_CONTENT } from './theme-preview.js?v=1.4.9';
+import { VERSION, modeLabel, clone, id, newStory, appendChapter, snapshotChapterSwipe, invalidateSummaries, removeCategory, filterStories } from './model.js?v=1.4.9';
+import { LibraryStore } from './storage.js?v=1.4.9';
+import { BUILTIN_THEMES, validateTheme, resolveTheme, captureReadingTheme, resolveChapterTheme, removeImportedTheme } from './themes.js?v=1.4.9';
+import { renderReader, buildTypographyCss } from './reader.js?v=1.4.9';
+import { proseDiagnosticText, originalProse } from './prose-diagnostics.js?v=1.4.9';
+import { cleanHtml, htmlIssue, htmlDocument, HTML_SANDBOX } from './html-work.js?v=1.4.9';
+import { PHONE_EXAMPLES } from './phone-examples.js?v=1.4.9';
+import { phoneIcon } from './phone-assets.js?v=1.4.9';
+import { generateChapter, ensureSummaries, contentLength } from './generation.js?v=1.4.9';
+import { buildMessages, normalizeMemoryInjectConfig } from './prompt.js?v=1.4.9';
 import {
   getAutoRetryLogs,
   clearAutoRetryLogs,
   getAutoRetryRuntimeState,
   forceStopAutoRetry,
-} from './auto-retry.js?v=1.4.8';
-import { errorRecord } from './errors.js?v=1.4.8';
-import { categoryFiles, makeZip, download } from './archive.js?v=1.4.8';
-import { canExportText, storyHtmlFile, storyTextFile } from './story-export.js?v=1.4.8';
-import { normalizeMemorySource } from './baibai-memory.js?v=1.4.8';
+} from './auto-retry.js?v=1.4.9';
+import { errorRecord } from './errors.js?v=1.4.9';
+import { categoryFiles, makeZip, download } from './archive.js?v=1.4.9';
+import { canExportText, storyHtmlFile, storyTextFile } from './story-export.js?v=1.4.9';
+import { normalizeMemorySource } from './baibai-memory.js?v=1.4.9';
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -2177,6 +2177,8 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
       if (snap?.characterKey) {
         livePromptRegex.push(...selectedRegexRules({ key: snap.characterKey, rules: snap.characterRegex || [] }, s, 'regexCharacters'));
       }
+      const memSource = normalizeMemorySource(s);
+      const memoryInject = normalizeMemoryInjectConfig(s);
       let bbMem = null;
       if (memSource !== 'off') {
         const queryStr = [promptText, instruction].filter(Boolean).join('\n').slice(0, 8000);
@@ -2192,7 +2194,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
         });
         bbMem = structured?.promptMessage || null;
       }
-      let msgs = buildMessages({
+      const msgs = buildMessages({
         snapshot: snap,
         prompt: promptText,
         mode,
@@ -2205,17 +2207,8 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
         thinkTags: s.thinkTags || '',
         promptRegex: livePromptRegex,
         pluginMemory: bbMem,
+        memoryInject,
       });
-      const builtWarnings = Array.isArray(msgs.warnings) ? [...msgs.warnings] : [];
-      if (bbMem && !hasInjectedPluginMemory(msgs)) {
-        const charWords = [snap?.character?.description, snap?.character?.personality, snap?.character?.scenario].filter(Boolean);
-        const afterItem = msgs.find(m => m.role === 'system' && charWords.some(w => m.content?.includes(w?.slice(0, 40))));
-        const lastCharIdx = afterItem ? msgs.lastIndexOf(afterItem) : -1;
-        const firstChatIdx = msgs.findIndex(m => m.role === 'user');
-        const insertPos = lastCharIdx >= 0 ? lastCharIdx + 1 : (firstChatIdx >= 0 ? firstChatIdx : msgs.length);
-        msgs.splice(insertPos, 0, bbMem);
-        if (builtWarnings.length) msgs.warnings = builtWarnings;
-      }
       const rawPayload = {
         model: s.apiMode === 'independent' ? (s.model || 'custom-model') : (catalog.mainApi || 'main-api-model'),
         max_tokens: s.maxTokens,
@@ -2496,7 +2489,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
       const file = e.target.files?.[0]; if (!file) return;
       const incoming = limitDraftStories(await restoreLibraryBackup(file)); incoming.themes = incoming.themes.map(validateTheme);
       // Restoring a different device's backup must never opt this device in.
-      for (const k of ['autoSync', 'autoTopUp', 'autoSummary', 'readBaiBaiMemory', 'memoryPluginSource', 'memoryEnableRecall', 'memorySummaryFloors', 'thinkTags', 'readerFontSize', 'readerLineHeight', 'autoRetryEnabled', 'autoRetryMaxCount', 'autoRetryMinLength', 'autoRetryDelay', 'autoRetryTimeout', 'autoRetryTailEnabled', 'autoRetryTailPattern', 'autoRetryMainChat']) {
+      for (const k of ['autoSync', 'autoTopUp', 'autoSummary', 'readBaiBaiMemory', 'memoryPluginSource', 'memoryEnableRecall', 'memorySummaryFloors', 'memoryInjectPosition', 'memoryInjectRole', 'memoryInjectDepth', 'thinkTags', 'readerFontSize', 'readerLineHeight', 'autoRetryEnabled', 'autoRetryMaxCount', 'autoRetryMinLength', 'autoRetryDelay', 'autoRetryTimeout', 'autoRetryTailEnabled', 'autoRetryTailPattern', 'autoRetryMainChat']) {
         if (Object.hasOwn(state.settings, k)) incoming.settings[k] = state.settings[k];
         else delete incoming.settings[k];
       }
@@ -2627,9 +2620,52 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
             el('option', { value: 'off', selected: memSource === 'off' }, '关闭记忆插件读取')
           );
 
+          const injectCfg = normalizeMemoryInjectConfig(s);
+          const injectPosSelect = el('select', {
+            'aria-label': '选择记忆注入位置',
+            disabled: memSource === 'off',
+            onChange: e => { update('memoryInjectPosition', e.target.value); render(); },
+          },
+            el('option', { value: 'top', selected: injectCfg.position === 'top' }, '最前（所有系统提示之前）'),
+            el('option', { value: 'before_char', selected: injectCfg.position === 'before_char' }, '角色定义前（世界书 before 后）'),
+            el('option', { value: 'after_char', selected: injectCfg.position === 'after_char' }, '角色定义后 / 世界书 after 前（推荐）'),
+            el('option', { value: 'after_wi_after', selected: injectCfg.position === 'after_wi_after' }, '世界书 after 后'),
+            el('option', { value: 'before_history', selected: injectCfg.position === 'before_history' }, '对话历史前（chatHistory 开头）'),
+            el('option', { value: 'in_chat', selected: injectCfg.position === 'in_chat' }, '对话内按深度插入（@D）')
+          );
+          const injectRoleSelect = el('select', {
+            'aria-label': '选择记忆消息角色',
+            disabled: memSource === 'off',
+            style: 'width:auto;min-width:110px',
+            onChange: e => { update('memoryInjectRole', e.target.value); render(); },
+          },
+            el('option', { value: 'system', selected: injectCfg.role === 'system' }, 'System'),
+            el('option', { value: 'user', selected: injectCfg.role === 'user' }, 'User'),
+            el('option', { value: 'assistant', selected: injectCfg.role === 'assistant' }, 'Assistant')
+          );
+          const injectDepthInput = injectCfg.position === 'in_chat' ? el('label', { style: 'display:inline-flex;align-items:center;gap:4px', title: '距离对话末尾的楼层深度（0 = 最末尾，4 = 倒数第 4 条前）' },
+            '深度 @D',
+            el('input', {
+              type: 'number',
+              min: 0,
+              max: 100,
+              value: injectCfg.depth,
+              disabled: memSource === 'off',
+              'aria-label': '记忆插入深度',
+              onChange: e => {
+                const n = Math.min(100, Math.max(0, Math.floor(Number(e.target.value) || 0)));
+                update('memoryInjectDepth', n);
+                e.target.value = n;
+              },
+            })
+          ) : null;
+
           return el('div', { style: 'margin-top:10px' },
             sourceRow('记忆插件', sourceSelect),
+            sourceRow('注入位置', injectPosSelect),
             el('div', { class: 'context-row', style: 'margin-top:6px' },
+              el('label', { style: 'display:inline-flex;align-items:center;gap:6px' }, '角色', injectRoleSelect),
+              injectDepthInput,
               el('label', { class: 'check-row', title: '从直发楼层窗口之前的更早楼层中，根据番外要求/话题自动召回重要前情、约定与伏笔' }, el('input', {
                 type: 'checkbox',
                 checked: enableRecall,
