@@ -1,7 +1,7 @@
-import { sanitizeHtml, parse, walk, generate } from './reading-vendor.js?v=1.4.9';
-import { renderProseInline } from './prose.js?v=1.4.9';
-import { extractTitle } from './story-title.js?v=1.4.9';
-import { cardToken, cardFrame } from './regex-card.js?v=1.4.9';
+import { sanitizeHtml, parse, walk, generate } from './reading-vendor.js?v=1.4.10';
+import { renderProseInline } from './prose.js?v=1.4.10';
+import { extractTitle } from './story-title.js?v=1.4.10';
+import { cardToken, cardFrame } from './regex-card.js?v=1.4.10';
 
 const str = (x, max = 100000) => typeof x === 'string' ? x.slice(0, max) : '';
 const BUILTIN_THINK_TAG_LIST = ['think', 'thinking', 'cot', 'chain_of_thought', 'thought', 'antthinking', 'konatan_planning~', 'storyboard_blueprint', 'ta_plan'];

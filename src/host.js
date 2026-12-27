@@ -1,9 +1,9 @@
-import { ServerLibrary } from './sync-remote.js?v=1.4.9';
-import { clone, id } from './model.js?v=1.4.9';
-import { mountExtensionPanel } from './extension-panel.js?v=1.4.9';
-import { mountWandEntry } from './wand-entry.js?v=1.4.9';
-import { normalizeRegexRules, stripDefaultFilters } from './preset-regex.js?v=1.4.9';
-import { normalizeMemoryInjectConfig } from './prompt.js?v=1.4.9';
+import { ServerLibrary } from './sync-remote.js?v=1.4.10';
+import { clone, id } from './model.js?v=1.4.10';
+import { mountExtensionPanel } from './extension-panel.js?v=1.4.10';
+import { mountWandEntry } from './wand-entry.js?v=1.4.10';
+import { normalizeRegexRules, stripDefaultFilters } from './preset-regex.js?v=1.4.10';
+import { normalizeMemoryInjectConfig } from './prompt.js?v=1.4.10';
 import {
   readBaiBaiMemory,
   inspectBaiBaiStatus,
@@ -12,7 +12,7 @@ import {
   inspectPluginMemoryStatus,
   hasInjectedPluginMemory,
   normalizeMemorySource,
-} from './baibai-memory.js?v=1.4.9';
+} from './baibai-memory.js?v=1.4.10';
 import {
   executeWithAutoRetry,
   createMainChatAutoRetryBridge,
@@ -20,7 +20,7 @@ import {
   clearAutoRetryLogs,
   getAutoRetryRuntimeState,
   forceStopAutoRetry,
-} from './auto-retry.js?v=1.4.9';
+} from './auto-retry.js?v=1.4.10';
 
 export function normalizeEndpoint(value) {
   let url;

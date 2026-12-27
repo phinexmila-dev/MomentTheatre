@@ -1,9 +1,9 @@
-import { phonePrompt, parsePhoneReport, serializePhone } from './phone-format.js?v=1.4.9';
-import { HTML_PROMPT, HTML_CONTINUE_PROMPT, summarizeHtmlForContext } from './html-work.js?v=1.4.9';
-import { expandPrompt, macroContext } from './prompt-macros.js?v=1.4.9';
-import { shouldTrigger, promptRole, injectHistory } from './prompt-injection.js?v=1.4.9';
-import { stripDefaultFilters, applyPromptRegex } from './preset-regex.js?v=1.4.9';
-import { hasInjectedPluginMemory } from './baibai-memory.js?v=1.4.9';
+import { phonePrompt, parsePhoneReport, serializePhone } from './phone-format.js?v=1.4.10';
+import { HTML_PROMPT, HTML_CONTINUE_PROMPT, summarizeHtmlForContext } from './html-work.js?v=1.4.10';
+import { expandPrompt, macroContext } from './prompt-macros.js?v=1.4.10';
+import { shouldTrigger, promptRole, injectHistory } from './prompt-injection.js?v=1.4.10';
+import { stripDefaultFilters, applyPromptRegex } from './preset-regex.js?v=1.4.10';
+import { hasInjectedPluginMemory } from './baibai-memory.js?v=1.4.10';
 
 const string = value => typeof value === 'string' ? value : '';
 
@@ -72,6 +72,8 @@ export const MEMORY_INJECT_POSITIONS = Object.freeze([
   'after_char',
   'after_wi_after',
   'before_history',
+  'before_preset',
+  'after_preset',
   'in_chat',
 ]);
 
@@ -83,7 +85,9 @@ export function normalizeMemoryInjectConfig(input = {}) {
   const role = promptRole(rawRole);
   const rawDepth = Number(s.depth ?? s.memoryInjectDepth);
   const depth = Number.isFinite(rawDepth) ? Math.min(100, Math.max(0, Math.floor(rawDepth))) : 4;
-  return { position, role, depth };
+  const rawAnchor = s.anchorId ?? s.memoryInjectAnchor;
+  const anchorId = typeof rawAnchor === 'string' ? rawAnchor.trim().slice(0, 200) : '';
+  return { position, role, depth, anchorId };
 }
 
 export function buildMessages({ snapshot, prompt, mode, chapters = [], instruction = '', words = 5000, targetMessages = 50, summary = null, stickers = [], allowRetract = false, maxInputChars = Infinity, thinkTags = '', priorContent = '', continuePrompt = '', promptRegex = [], pluginMemory = null, memoryInject = null }) {
@@ -151,11 +155,13 @@ export function buildMessages({ snapshot, prompt, mode, chapters = [], instructi
     charDescription: expand(c.description, snapshot, macros), charPersonality: expand(c.personality, snapshot, macros), scenario: expand(c.scenario, snapshot, macros),
     personaDescription: expand(u.description, snapshot, macros), dialogueExamples: [entries.filter(e => e.position === 5).map(e => e.content).join('\n'), expand(c.mes_example, snapshot, macros), entries.filter(e => e.position === 6).map(e => e.content).join('\n')].filter(Boolean).join('\n\n'), worldInfoBefore: before, worldInfoAfter: after,
   };
-  const messages = [{ role: 'system', content: `当前角色：${c.name || '角色'}。当前用户人物：${u.name || '我'}。` }];
+  // Track the exact origin key for each pushed message so injection positions
+  // match real preset slots cleanly (even with wrapper prompts or macro-based presets).
+  const messages = [{ role: 'system', content: `当前角色：${c.name || '角色'}。当前用户人物：${u.name || '我'}。`, __slot: 'header' }];
   const preset = snapshot.preset;
   let historyAdded = false;
   const injections = entries.filter(e => e.position === 4);
-  const historySlot = { history: true }; 
+  const historySlot = { history: true };
   if (preset?.prompts?.length) {
     const order = preset.prompt_order?.find(o => String(o.character_id) === String(snapshot.characterIndex))
       || preset.prompt_order?.find(o => Number(o.character_id) === 100001)
@@ -172,20 +178,27 @@ export function buildMessages({ snapshot, prompt, mode, chapters = [], instructi
         continue;
       }
       let content;
+      let slot = p.identifier || '';
       if (p.marker && Object.hasOwn(blocks, p.identifier)) content = blocks[p.identifier];
-      else if (p.content) content = expand(p.content, snapshot, macros);
-      else if (p.marker) { macros.warnings.add('预设占位项「' + (p.name || p.identifier) + '」没有可读取的内容，本次略过该空项。'); continue; }
+      else if (p.content) {
+        content = expand(p.content, snapshot, macros);
+        if (!p.marker) {
+          if (blocks.worldInfoAfter?.trim() && content.includes(blocks.worldInfoAfter)) slot = 'worldInfoAfter';
+          else if (blocks.charDescription?.trim() && content.includes(blocks.charDescription)) slot = 'charDescription';
+          else if (blocks.worldInfoBefore?.trim() && content.includes(blocks.worldInfoBefore)) slot = 'worldInfoBefore';
+        }
+      } else if (p.marker) { macros.warnings.add('预设占位项「' + (p.name || p.identifier) + '」没有可读取的内容，本次略过该空项。'); continue; }
       if (!content?.trim()) continue;
       const role = promptRole(p.role);
       if (Number(p.injection_position) === 1) {
         injections.push({ content, role, depth: p.injection_depth ?? 4, order: p.injection_order ?? 100 });
-      } else messages.push({ role, content });
+      } else messages.push({ role, content, __slot: slot });
     }
   } else {
     for (const key of ['worldInfoBefore', 'charDescription', 'charPersonality', 'scenario', 'personaDescription', 'dialogueExamples', 'worldInfoAfter']) {
-      if (blocks[key]) messages.push({ role: 'system', content: blocks[key] });
+      if (blocks[key]) messages.push({ role: 'system', content: blocks[key], __slot: key });
     }
-    if (c.system_prompt) messages.push({ role: 'system', content: expand(c.system_prompt, snapshot, macros) });
+    if (c.system_prompt) messages.push({ role: 'system', content: expand(c.system_prompt, snapshot, macros), __slot: 'charSystemPrompt' });
   }
   // Custom presets sometimes omit native material slots entirely. Fill those
   // missing slots without re-enabling a declared/disabled marker or duplicating macros.
@@ -194,20 +207,23 @@ export function buildMessages({ snapshot, prompt, mode, chapters = [], instructi
     const existing=[...messages.filter(m=>!m.history),...injections].map(m=>m.content||'').join('\n');
     const missing=['worldInfoBefore','charDescription','charPersonality','scenario','personaDescription','dialogueExamples','worldInfoAfter']
       .filter(key=>!declared.has(key)&&blocks[key]?.trim()&&!existing.includes(blocks[key]))
-      .map(key=>({role:'system',content:blocks[key]}));
+      .map(key=>({role:'system',content:blocks[key],__slot:key}));
     const position=historyAdded?messages.indexOf(historySlot):messages.length;
     messages.splice(position,0,...missing);
   }
   // Inject plugin memory according to user-selected position / role / depth.
   const injectCfg = normalizeMemoryInjectConfig(memoryInject || {});
   if (pluginMemory?.content?.trim() && !hasInjectedPluginMemory(messages)) {
-    const memoryMsg = { role: injectCfg.role, content: pluginMemory.content };
-    const findBlockIdx = (keys) => messages.findIndex(m => m && !m.history && keys.some(k => blocks[k]?.trim() && m.content === blocks[k]));
-    const findLastBlockIdx = (keys) => messages.findLastIndex(m => m && !m.history && keys.some(k => blocks[k]?.trim() && m.content === blocks[k]));
+    const memoryMsg = { role: injectCfg.role, content: pluginMemory.content, __slot: 'pluginMemory' };
+    const coreCharSlots = new Set(['charDescription', 'charPersonality', 'scenario']);
+    const charSlots = new Set(['charDescription', 'charPersonality', 'scenario', 'personaDescription', 'dialogueExamples']);
+    const firstSlotIdx = slotSet => messages.findIndex(m => m && !m.history && slotSet.has(m.__slot));
+    const lastSlotIdx = slotSet => messages.findLastIndex(m => m && !m.history && slotSet.has(m.__slot));
+    const findPresetIdx = id => id ? messages.findIndex(m => m && !m.history && m.__slot === id) : -1;
     const histIdx = historyAdded ? messages.indexOf(historySlot) : -1;
     const beforeHistoryPos = () => {
       if (histIdx >= 0) return histIdx;
-      const lastSys = messages.findLastIndex(m => m.role === 'system');
+      const lastSys = messages.findLastIndex(m => m && !m.history && m.role === 'system');
       return lastSys >= 0 ? lastSys + 1 : messages.length;
     };
 
@@ -216,33 +232,55 @@ export function buildMessages({ snapshot, prompt, mode, chapters = [], instructi
     } else if (injectCfg.position === 'top') {
       messages.unshift(memoryMsg);
     } else if (injectCfg.position === 'before_char') {
-      const charIdx = findBlockIdx(['charDescription', 'charPersonality', 'scenario', 'personaDescription', 'dialogueExamples']);
+      const charIdx = firstSlotIdx(coreCharSlots);
       if (charIdx >= 0) {
         messages.splice(charIdx, 0, memoryMsg);
       } else {
-        const wiBeforeIdx = findLastBlockIdx(['worldInfoBefore']);
-        messages.splice(wiBeforeIdx >= 0 ? wiBeforeIdx + 1 : beforeHistoryPos(), 0, memoryMsg);
+        const anyCharIdx = firstSlotIdx(charSlots);
+        const wiBeforeIdx = lastSlotIdx(new Set(['worldInfoBefore']));
+        messages.splice(anyCharIdx >= 0 ? anyCharIdx : (wiBeforeIdx >= 0 ? wiBeforeIdx + 1 : beforeHistoryPos()), 0, memoryMsg);
       }
     } else if (injectCfg.position === 'after_wi_after') {
-      const wiAfterIdx = findLastBlockIdx(['worldInfoAfter']);
+      const wiAfterIdx = lastSlotIdx(new Set(['worldInfoAfter']));
       if (wiAfterIdx >= 0) {
         messages.splice(wiAfterIdx + 1, 0, memoryMsg);
       } else {
-        messages.splice(beforeHistoryPos(), 0, memoryMsg);
+        const lastCharIdx = lastSlotIdx(coreCharSlots);
+        messages.splice(lastCharIdx >= 0 ? lastCharIdx + 1 : beforeHistoryPos(), 0, memoryMsg);
       }
     } else if (injectCfg.position === 'before_history') {
       messages.splice(beforeHistoryPos(), 0, memoryMsg);
+    } else if (injectCfg.position === 'before_preset' || injectCfg.position === 'after_preset') {
+      const anchorIdx = findPresetIdx(injectCfg.anchorId);
+      if (anchorIdx >= 0) {
+        messages.splice(injectCfg.position === 'after_preset' ? anchorIdx + 1 : anchorIdx, 0, memoryMsg);
+      } else {
+        const wiAfterIdx = firstSlotIdx(new Set(['worldInfoAfter']));
+        const lastCharIdx = lastSlotIdx(coreCharSlots);
+        messages.splice(wiAfterIdx >= 0 ? wiAfterIdx : (lastCharIdx >= 0 ? lastCharIdx + 1 : beforeHistoryPos()), 0, memoryMsg);
+      }
     } else {
       // default: after_char (between char info and worldInfoAfter)
-      const wiAfterIdx = findBlockIdx(['worldInfoAfter']);
-      if (wiAfterIdx >= 0) {
+      const wiAfterIdx = firstSlotIdx(new Set(['worldInfoAfter']));
+      const lastCoreCharIdx = lastSlotIdx(coreCharSlots);
+      // Prefer placing immediately before worldInfoAfter when char info precedes it;
+      // if missing markers were auto-appended after worldInfoAfter (macro-wrapped presets),
+      // place right after the earliest character-info block so it still sits between char info and WI_AFTER.
+      const firstCoreCharIdx = firstSlotIdx(coreCharSlots);
+      if (wiAfterIdx >= 0 && (lastCoreCharIdx < 0 || lastCoreCharIdx < wiAfterIdx)) {
         messages.splice(wiAfterIdx, 0, memoryMsg);
+      } else if (wiAfterIdx >= 0 && firstCoreCharIdx >= 0 && firstCoreCharIdx < wiAfterIdx) {
+        messages.splice(wiAfterIdx, 0, memoryMsg);
+      } else if (lastCoreCharIdx >= 0) {
+        messages.splice(lastCoreCharIdx + 1, 0, memoryMsg);
       } else {
-        const lastCharIdx = findLastBlockIdx(['charDescription', 'charPersonality', 'scenario', 'personaDescription', 'dialogueExamples']);
-        if (lastCharIdx >= 0) messages.splice(lastCharIdx + 1, 0, memoryMsg);
-        else messages.splice(beforeHistoryPos(), 0, memoryMsg);
+        messages.splice(beforeHistoryPos(), 0, memoryMsg);
       }
     }
+  }
+  // Strip internal slot tags before returning so outbound payloads remain pristine.
+  for (const m of messages) {
+    if (m && !m.history && Object.hasOwn(m, '__slot')) delete m.__slot;
   }
   let processedHistory = history;
   if (activePromptRegex.length) {

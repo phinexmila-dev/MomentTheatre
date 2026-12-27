@@ -1,4 +1,4 @@
-import { USER_AVATAR, CHAR_AVATAR } from './avatar-data.js?v=1.4.9';
+import { USER_AVATAR, CHAR_AVATAR } from './avatar-data.js?v=1.4.10';
 // Shared by the sandboxed reader, theme preview, and exported reading files.
 export const PHONE_CSS = `
 html{color-scheme:light}
