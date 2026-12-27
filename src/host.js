@@ -1,15 +1,15 @@
-import { ServerLibrary } from './sync-remote.js?v=1.4.2';
-import { clone, id } from './model.js?v=1.4.2';
-import { mountExtensionPanel } from './extension-panel.js?v=1.4.2';
-import { mountWandEntry } from './wand-entry.js?v=1.4.2';
-import { normalizeRegexRules, stripDefaultFilters } from './preset-regex.js?v=1.4.2';
+import { ServerLibrary } from './sync-remote.js?v=1.4.3';
+import { clone, id } from './model.js?v=1.4.3';
+import { mountExtensionPanel } from './extension-panel.js?v=1.4.3';
+import { mountWandEntry } from './wand-entry.js?v=1.4.3';
+import { normalizeRegexRules, stripDefaultFilters } from './preset-regex.js?v=1.4.3';
 import {
   readBaiBaiMemory,
   inspectBaiBaiStatus,
   readPluginMemory,
   inspectPluginMemoryStatus,
   hasInjectedPluginMemory,
-} from './baibai-memory.js?v=1.4.2';
+} from './baibai-memory.js?v=1.4.3';
 import {
   executeWithAutoRetry,
   createMainChatAutoRetryBridge,
@@ -17,7 +17,7 @@ import {
   clearAutoRetryLogs,
   getAutoRetryRuntimeState,
   forceStopAutoRetry,
-} from './auto-retry.js?v=1.4.2';
+} from './auto-retry.js?v=1.4.3';
 
 export function normalizeEndpoint(value) {
   let url;

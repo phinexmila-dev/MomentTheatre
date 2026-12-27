@@ -1,43 +1,43 @@
-import { readStickerFiles, localStickerUrl } from './sticker-files.js?v=1.4.2';
-import { phoneAppearance, avatarUrl, avatarFile, checkAvatarImage } from './phone-appearance.js?v=1.4.2';
-import { libraryBackup, restoreLibraryBackup } from './library-backup.js?v=1.4.2';
-import { limitDraftStories } from './draft-retention.js?v=1.4.2';
-import { readerFullscreen, readingIcon } from './reader-fullscreen.js?v=1.4.2';
-import { USER_AVATAR, CHAR_AVATAR } from './avatar-data.js?v=1.4.2';
-import { installLauncherStyle } from './launcher.js?v=1.4.2';
-import { completionSound } from './completion-sound.js?v=1.4.2';
-import { filterScripts, newScriptDraft, saveScriptDraft, scriptModeLabel, scriptToPrompt, parseTags, parseScriptImport, prepareScriptImport, formatScriptExport } from './scripts.js?v=1.4.2';
-import { migrateStickerCatalogue } from './default-stickers.js?v=1.4.2';
-import { htmlFilterRules } from './html-filters.js?v=1.4.2';
-import { probeConnection } from './connection-test.js?v=1.4.2';
-import { LibrarySync, sharedState, applyShared, equalSync } from './library-sync.js?v=1.4.2';
-import { AutoSync } from './auto-sync.js?v=1.4.2';
-import { readerToken } from './regex-card.js?v=1.4.2';
-import { syncCharacterBooks } from './character-sources.js?v=1.4.2';
-import { ReaderAssets } from './reader-assets.js?v=1.4.2';
-import { defaultRegexSelection, selectedRegexRules, extractThinkingBlocks, parseThinkTagList } from './preset-regex.js?v=1.4.2';
-import { generateTitle } from './story-title.js?v=1.4.2';
-import { parsePhoneReport, serializePhone, safeStickerUrl, editablePhoneText, savePhoneEdit, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.2';
-import { PROSE_PREVIEW_TITLE, PROSE_PREVIEW_CONTENT } from './theme-preview.js?v=1.4.2';
-import { VERSION, modeLabel, clone, id, newStory, appendChapter, snapshotChapterSwipe, invalidateSummaries, removeCategory, filterStories } from './model.js?v=1.4.2';
-import { LibraryStore } from './storage.js?v=1.4.2';
-import { BUILTIN_THEMES, validateTheme, resolveTheme, captureReadingTheme, resolveChapterTheme, removeImportedTheme } from './themes.js?v=1.4.2';
-import { renderReader, buildTypographyCss } from './reader.js?v=1.4.2';
-import { proseDiagnosticText, originalProse } from './prose-diagnostics.js?v=1.4.2';
-import { cleanHtml, htmlIssue, htmlDocument, HTML_SANDBOX } from './html-work.js?v=1.4.2';
-import { PHONE_EXAMPLES } from './phone-examples.js?v=1.4.2';
-import { phoneIcon } from './phone-assets.js?v=1.4.2';
-import { generateChapter, ensureSummaries, contentLength } from './generation.js?v=1.4.2';
-import { buildMessages } from './prompt.js?v=1.4.2';
+import { readStickerFiles, localStickerUrl } from './sticker-files.js?v=1.4.3';
+import { phoneAppearance, avatarUrl, avatarFile, checkAvatarImage } from './phone-appearance.js?v=1.4.3';
+import { libraryBackup, restoreLibraryBackup } from './library-backup.js?v=1.4.3';
+import { limitDraftStories } from './draft-retention.js?v=1.4.3';
+import { readerFullscreen, readingIcon } from './reader-fullscreen.js?v=1.4.3';
+import { USER_AVATAR, CHAR_AVATAR } from './avatar-data.js?v=1.4.3';
+import { installLauncherStyle } from './launcher.js?v=1.4.3';
+import { completionSound } from './completion-sound.js?v=1.4.3';
+import { filterScripts, newScriptDraft, saveScriptDraft, scriptModeLabel, scriptToPrompt, parseTags, parseScriptImport, prepareScriptImport, formatScriptExport } from './scripts.js?v=1.4.3';
+import { migrateStickerCatalogue } from './default-stickers.js?v=1.4.3';
+import { htmlFilterRules } from './html-filters.js?v=1.4.3';
+import { probeConnection } from './connection-test.js?v=1.4.3';
+import { LibrarySync, sharedState, applyShared, equalSync } from './library-sync.js?v=1.4.3';
+import { AutoSync } from './auto-sync.js?v=1.4.3';
+import { readerToken } from './regex-card.js?v=1.4.3';
+import { syncCharacterBooks } from './character-sources.js?v=1.4.3';
+import { ReaderAssets } from './reader-assets.js?v=1.4.3';
+import { defaultRegexSelection, selectedRegexRules, extractThinkingBlocks, parseThinkTagList } from './preset-regex.js?v=1.4.3';
+import { generateTitle } from './story-title.js?v=1.4.3';
+import { parsePhoneReport, serializePhone, safeStickerUrl, editablePhoneText, savePhoneEdit, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.3';
+import { PROSE_PREVIEW_TITLE, PROSE_PREVIEW_CONTENT } from './theme-preview.js?v=1.4.3';
+import { VERSION, modeLabel, clone, id, newStory, appendChapter, snapshotChapterSwipe, invalidateSummaries, removeCategory, filterStories } from './model.js?v=1.4.3';
+import { LibraryStore } from './storage.js?v=1.4.3';
+import { BUILTIN_THEMES, validateTheme, resolveTheme, captureReadingTheme, resolveChapterTheme, removeImportedTheme } from './themes.js?v=1.4.3';
+import { renderReader, buildTypographyCss } from './reader.js?v=1.4.3';
+import { proseDiagnosticText, originalProse } from './prose-diagnostics.js?v=1.4.3';
+import { cleanHtml, htmlIssue, htmlDocument, HTML_SANDBOX } from './html-work.js?v=1.4.3';
+import { PHONE_EXAMPLES } from './phone-examples.js?v=1.4.3';
+import { phoneIcon } from './phone-assets.js?v=1.4.3';
+import { generateChapter, ensureSummaries, contentLength } from './generation.js?v=1.4.3';
+import { buildMessages } from './prompt.js?v=1.4.3';
 import {
   getAutoRetryLogs,
   clearAutoRetryLogs,
   getAutoRetryRuntimeState,
   forceStopAutoRetry,
-} from './auto-retry.js?v=1.4.2';
-import { errorRecord } from './errors.js?v=1.4.2';
-import { categoryFiles, makeZip, download } from './archive.js?v=1.4.2';
-import { canExportText, storyHtmlFile, storyTextFile } from './story-export.js?v=1.4.2';
+} from './auto-retry.js?v=1.4.3';
+import { errorRecord } from './errors.js?v=1.4.3';
+import { categoryFiles, makeZip, download } from './archive.js?v=1.4.3';
+import { canExportText, storyHtmlFile, storyTextFile } from './story-export.js?v=1.4.3';
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -2733,7 +2733,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
           const cssAbort = new AbortController();
           const cssTimer = setTimeout(() => cssAbort.abort(), 5000);
           try {
-            const response = await fetch(new URL('../style.css?v=1.4.2', import.meta.url), { signal: cssAbort.signal });
+            const response = await fetch(new URL('../style.css?v=1.4.3', import.meta.url), { signal: cssAbort.signal });
             if (!response.ok) throw new Error('瞬息样式文件加载失败，请检查扩展目录是否完整。');
             stylesheet = await response.text();
           } finally { clearTimeout(cssTimer); }

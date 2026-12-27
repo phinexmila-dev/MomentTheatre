@@ -1,5 +1,5 @@
 // Public API v1 only. Reads are synchronous, optional, and never cached or persisted.
-import { readMyriadKnotsMemory, inspectMyriadKnotsStatus } from './myriad-knots-memory.js?v=1.4.2';
+import { readMyriadKnotsMemory, inspectMyriadKnotsStatus } from './myriad-knots-memory.js?v=1.4.3';
 
 function trimBaiBaiHistoryText(historyText, maxSummaryFloors = null) {
   if (maxSummaryFloors === null || maxSummaryFloors === undefined || maxSummaryFloors === '') {
@@ -34,6 +34,13 @@ function resolveBaiBaiApi(root = globalThis) {
   }
 }
 
+function hasBaiBaiData(snapshot, trimmedHistory) {
+  const charCount = Array.isArray(snapshot?.characters) ? snapshot.characters.length : 0;
+  const eventCount = Array.isArray(snapshot?.timeline) ? snapshot.timeline.length : 0;
+  const hasText = Boolean(String(trimmedHistory || '').trim());
+  return charCount > 0 || eventCount > 0 || hasText;
+}
+
 export function readBaiBaiMemory(root = globalThis, options = {}) {
   try {
     const api = resolveBaiBaiApi(root);
@@ -54,6 +61,7 @@ export function readBaiBaiMemory(root = globalThis, options = {}) {
     const history = api.getHistory({ before });
     if (typeof history?.relativeText !== 'string') return null;
     const trimmedHistory = trimBaiBaiHistoryText(history.relativeText, options?.maxSummaryFloors);
+    if (!hasBaiBaiData(snapshot, trimmedHistory)) return null;
     const snapshotForPrompt = (options?.maxSummaryFloors !== undefined && Number.isFinite(Number(options.maxSummaryFloors)) && Array.isArray(snapshot.timeline))
       ? {
         ...snapshot,
@@ -75,12 +83,12 @@ export function readBaiBaiMemory(root = globalThis, options = {}) {
   }
 }
 
-export function inspectBaiBaiStatus(root = globalThis) {
+export function inspectBaiBaiStatus(root = globalThis, options = {}) {
   try {
     const api = resolveBaiBaiApi(root);
-    if (!api) return { available: false, ready: false, text: '未检测到柏宝书插件（globalThis.STBaiBaiBook 未挂载，生成时将自动略过）' };
+    if (!api) return { available: false, ready: false, hasData: false, text: '未检测到柏宝书插件（globalThis.STBaiBaiBook 未挂载，生成时将自动略过）' };
     if (api.apiVersion !== 1 || typeof api.getSnapshot !== 'function' || typeof api.getHistory !== 'function') {
-      return { available: true, ready: false, text: `检测到柏宝书，但接口版本不兼容（apiVersion=${api.apiVersion ?? '未知'}，需 v1）` };
+      return { available: true, ready: false, hasData: false, text: `检测到柏宝书，但接口版本不兼容（apiVersion=${api.apiVersion ?? '未知'}，需 v1）` };
     }
     const snapshot = api.getSnapshot();
     const before = snapshot?.point?.upToExclusive;
@@ -93,55 +101,82 @@ export function inspectBaiBaiStatus(root = globalThis) {
       before < 0 ||
       before > snapshot.chat.length
     ) {
-      return { available: true, ready: false, text: '已检测到柏宝书 API v1（当前未打开有效聊天或暂无记忆快照）' };
+      return { available: true, ready: false, hasData: false, text: '已检测到柏宝书 API v1（当前未打开有效聊天或暂无记忆快照）' };
     }
     const history = api.getHistory({ before });
     if (typeof history?.relativeText !== 'string') {
-      return { available: true, ready: false, text: '已检测到柏宝书 API v1（当前历史压缩剧情为空或不可用）' };
+      return { available: true, ready: false, hasData: false, text: '已检测到柏宝书 API v1（当前历史压缩剧情为空或不可用）' };
     }
+    const trimmedHistory = trimBaiBaiHistoryText(history.relativeText, options?.maxSummaryFloors);
+    const hasData = hasBaiBaiData(snapshot, trimmedHistory);
     const complete = history.coverage?.complete === true;
     const rev = snapshot.revision ?? history.revision ?? '—';
     const charCount = Array.isArray(snapshot.characters) ? snapshot.characters.length : 0;
     const eventCount = Array.isArray(snapshot.timeline) ? snapshot.timeline.length : 0;
     return {
       available: true,
-      ready: true,
+      ready: hasData,
+      hasData,
       revision: rev,
       upToExclusive: before,
       chatLength: snapshot.chat.length,
       complete,
-      text: `已连接柏宝书 API v1 · 覆盖至第 ${before}/${snapshot.chat.length} 层（修订 #${rev} · 人物 ${charCount} · 时间线 ${eventCount} · 覆盖${complete ? '完整' : '存在缺口'}）`,
+      text: hasData
+        ? `已连接柏宝书 API v1 · 覆盖至第 ${before}/${snapshot.chat.length} 层（修订 #${rev} · 人物 ${charCount} · 时间线 ${eventCount} · 覆盖${complete ? '完整' : '存在缺口'}）`
+        : `已检测到柏宝书 API v1（当前快照为空：人物 0 · 时间线 0 · 无压缩剧情，已跳过）`,
     };
   } catch {
-    return { available: false, ready: false, text: '柏宝书状态读取异常（生成时将安全略过）' };
+    return { available: false, ready: false, hasData: false, text: '柏宝书状态读取异常（生成时将安全略过）' };
   }
 }
 
 export function hasInjectedPluginMemory(messages) {
   if (!Array.isArray(messages)) return false;
   return messages.some(m => m?.role === 'system' && typeof m.content === 'string' && (
-    m.content.startsWith('【柏宝书当前记忆】') || m.content.startsWith('【千千结当前记忆】')
+    m.content.includes('【柏宝书当前记忆】') || m.content.includes('【千千结当前记忆】')
   ));
 }
 
 /**
- * Auto-detects the active memory plugin (BaiBaiBook -> Myriad Knots).
- * Falls back cleanly to null when neither plugin is installed or ready.
+ * Auto-detects active memory plugins (BaiBaiBook and Myriad Knots).
+ * Empty BaiBaiBook shells never block Myriad Knots; when both contain data, both are included.
  */
 export function readPluginMemory(root = globalThis, options = {}) {
-  return readBaiBaiMemory(root, options) || readMyriadKnotsMemory(root, options) || null;
+  const bb = readBaiBaiMemory(root, options);
+  const mk = readMyriadKnotsMemory(root, options);
+  if (bb && mk) {
+    return {
+      role: 'system',
+      content: `${mk.content}\n\n${bb.content}`,
+    };
+  }
+  return mk || bb || null;
 }
 
 export function inspectPluginMemoryStatus(root = globalThis, options = {}) {
-  const bb = inspectBaiBaiStatus(root);
-  if (bb.ready) return { ...bb, source: 'baibai' };
+  const bb = inspectBaiBaiStatus(root, options);
   const mk = inspectMyriadKnotsStatus(root, options);
-  if (mk.ready) return { ...mk, source: 'myriad_knots' };
+  if (bb.ready && mk.ready) {
+    return {
+      available: true,
+      ready: true,
+      source: 'both',
+      text: `${mk.text}；同时 ${bb.text}（生成时将一并注入）`,
+    };
+  }
+  if (mk.ready) {
+    return {
+      ...mk,
+      source: 'myriad_knots',
+      text: bb.available && !bb.ready ? `${mk.text}（已跳过空柏宝书）` : mk.text,
+    };
+  }
+  if (bb.ready) return { ...bb, source: 'baibai' };
   if (bb.available && mk.available) {
     return { available: true, ready: false, source: 'none', text: `已检测到柏宝书与千千结，但均暂无可用记忆（柏宝书：${bb.text}；千千结：${mk.text}）` };
   }
-  if (bb.available) return { ...bb, source: 'baibai' };
   if (mk.available) return { ...mk, source: 'myriad_knots' };
+  if (bb.available) return { ...bb, source: 'baibai' };
   return {
     available: false,
     ready: false,
