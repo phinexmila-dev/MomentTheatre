@@ -5,7 +5,7 @@
 //   - Latest `maxSummaryFloors` (e.g. 100) floors are sent verbatim in the direct recent window.
 //   - Earlier floors OUTSIDE the window (e.g. the previous 500 floors) are indexed with BM25
 //     and recalled when relevant to the prompt / continuation request (plus official readContext()).
-import { splitRecentAndOlder, bm25RecallOlder } from './memory-recall.js?v=1.4.12';
+import { splitRecentAndOlder, bm25RecallOlder } from './memory-recall.js?v=1.4.13';
 
 const MAX_SUMMARY_FLOORS = 25;
 const MAX_OLDER_RECALL_FLOORS = 18;
@@ -362,7 +362,7 @@ function collectMyriadKnotsSync(api, qianshiApi, options = {}) {
       const snap = api.getSnapshot();
       if (snap?.status === 'ready') {
         const snapHostId = normalizeText(snap.identity?.hostChatId);
-        if (!expectedHostId || !snapHostId || snapHostId === expectedHostChatId) {
+        if (!expectedHostChatId || !snapHostId || snapHostId === expectedHostChatId) {
           snapshot = snap;
           memoryStatus = normalizeText(snap.memory?.status) || 'ready';
         }
@@ -514,7 +514,7 @@ export async function readMyriadKnotsStructured(root = globalThis, options = {})
       const promptSnap = api.getPromptSnapshot();
       if (promptSnap?.status === 'ready') {
         const snapHostId = normalizeText(promptSnap.identity?.hostChatId);
-        if (!expectedHostChatId || !snapHostId || snapHostId === expectedHostId) {
+        if (!expectedHostChatId || !snapHostId || snapHostId === expectedHostChatId) {
           prequelText = normalizeText(promptSnap.prequel?.text);
           promptRecallText = normalizeText(promptSnap.recall?.text);
         }
