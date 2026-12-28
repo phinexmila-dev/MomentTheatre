@@ -1,4 +1,4 @@
-const FALLBACK_VERSION = '1.4.13';
+const FALLBACK_VERSION = '1.4.14';
 const LAST_VERSION_KEY = 'shunxi.runtime.lastVersion.v1';
 
 async function resolveLiveVersion() {
@@ -38,27 +38,18 @@ async function purgeMomentTheatreCaches() {
 }
 
 let starting = false;
-async function start() {
+async function mountFresh({ forceCacheBust = false, reopenTab = null, forceOpen = false } = {}) {
   const liveVersion = await resolveLiveVersion();
   let lastVersion = '';
   try { lastVersion = localStorage.getItem(LAST_VERSION_KEY) || ''; } catch {}
   const versionChanged = Boolean(lastVersion && lastVersion !== liveVersion);
-  if (versionChanged) {
+  if (versionChanged || forceCacheBust) {
     await purgeMomentTheatreCaches();
   }
 
-  const existingRoot = document.getElementById('shunxi-extension-root');
-  if (existingRoot && existingRoot.dataset.version !== liveVersion) {
-    try { await globalThis.__shunxiController__?.dispose?.(); } catch {}
-    try { existingRoot.remove(); } catch {}
-    starting = false;
-  }
-  if (starting || document.getElementById('shunxi-extension-root')) return;
-  starting = true;
-
   let host;
   try {
-    const bust = versionChanged ? `&cb=${Date.now()}` : '';
+    const bust = (versionChanged || forceCacheBust) ? `&cb=${Date.now()}` : '';
     const [{ mount }, { TavernHost }] = await Promise.all([
       import(`./src/app.js?v=${encodeURIComponent(liveVersion)}${bust}`),
       import(`./src/host.js?v=${encodeURIComponent(liveVersion)}${bust}`),
@@ -68,18 +59,62 @@ async function start() {
     const controller = await mount(host);
     globalThis.__shunxiController__ = controller;
     try { localStorage.setItem(LAST_VERSION_KEY, liveVersion); } catch {}
-    if (versionChanged) {
-      globalThis.toastr?.info(`瞬息已更新至 v${liveVersion}，旧缓存已自动清理。`, '瞬息 · 缓存已刷新');
+    if (forceOpen) {
+      if (typeof controller?.openTab === 'function' && reopenTab) {
+        try { await controller.ready; } catch {}
+        controller.openTab(reopenTab);
+      } else {
+        controller?.open?.();
+      }
     }
+    if (versionChanged) {
+      globalThis.toastr?.info(`瞬息已更新至 v${liveVersion}，旧缓存已自动清理（无需重启酒馆）。`, '瞬息 · 插件已热更新');
+    } else if (forceCacheBust) {
+      globalThis.toastr?.info(`瞬息已热重载（v${liveVersion}），未刷新酒馆页面。`, '瞬息 · 热重载完成');
+    }
+    return controller;
   } catch (error) {
     host?.dispose();
     console.error('[瞬息] 初始化失败', error);
     globalThis.toastr?.error(error.message, '瞬息初始化失败');
+    throw error;
+  }
+}
+
+async function hotReloadPlugin({ reopenTab = 'settings', forceOpen = true } = {}) {
+  if (starting) return;
+  starting = true;
+  try {
+    try { await globalThis.__shunxiController__?.dispose?.(); } catch {}
+    try { document.getElementById('shunxi-extension-root')?.remove(); } catch {}
+    try { document.getElementById('shunxi-launcher-style')?.remove(); } catch {}
+    globalThis.__shunxiController__ = null;
+    return await mountFresh({ forceCacheBust: true, reopenTab, forceOpen });
+  } finally {
+    starting = false;
+  }
+}
+
+async function start() {
+  const liveVersion = await resolveLiveVersion();
+  const existingRoot = document.getElementById('shunxi-extension-root');
+  if (existingRoot && existingRoot.dataset.version !== liveVersion) {
+    await hotReloadPlugin({ reopenTab: null, forceOpen: false });
+    return;
+  }
+  if (starting || document.getElementById('shunxi-extension-root')) return;
+  starting = true;
+  try {
+    await mountFresh({ forceCacheBust: false, reopenTab: null, forceOpen: false });
+  } catch {
+    // Error already reported via toast and console.
+  } finally {
     starting = false;
   }
 }
 
 globalThis.__shunxiPurgeCaches__ = purgeMomentTheatreCaches;
+globalThis.__shunxiHotReload__ = hotReloadPlugin;
 
 const context = globalThis.SillyTavern?.getContext?.();
 if (context?.eventSource && context?.eventTypes?.APP_READY) {

@@ -1,7 +1,7 @@
-import { safeName } from './archive.js?v=1.4.13';
-import { renderHtmlCollection } from './html-work.js?v=1.4.13';
-import { renderReader } from './reader.js?v=1.4.13';
-import { resolveChapterTheme } from './themes.js?v=1.4.13';
+import { safeName } from './archive.js?v=1.4.14';
+import { renderHtmlCollection } from './html-work.js?v=1.4.14';
+import { renderReader } from './reader.js?v=1.4.14';
+import { resolveChapterTheme } from './themes.js?v=1.4.14';
 
 export const canExportText = story => story.mode !== 'html' && story.chapters.length > 0 &&
   story.chapters.every(ch => (ch.mode || story.mode) === 'prose');

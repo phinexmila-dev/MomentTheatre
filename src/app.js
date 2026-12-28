@@ -1,44 +1,44 @@
-import { readStickerFiles, localStickerUrl } from './sticker-files.js?v=1.4.13';
-import { phoneAppearance, avatarUrl, avatarFile, checkAvatarImage } from './phone-appearance.js?v=1.4.13';
-import { libraryBackup, restoreLibraryBackup } from './library-backup.js?v=1.4.13';
-import { limitDraftStories } from './draft-retention.js?v=1.4.13';
-import { readerFullscreen, readingIcon } from './reader-fullscreen.js?v=1.4.13';
-import { USER_AVATAR, CHAR_AVATAR } from './avatar-data.js?v=1.4.13';
-import { installLauncherStyle } from './launcher.js?v=1.4.13';
-import { completionSound } from './completion-sound.js?v=1.4.13';
-import { filterScripts, newScriptDraft, saveScriptDraft, scriptModeLabel, scriptToPrompt, parseTags, parseScriptImport, prepareScriptImport, formatScriptExport } from './scripts.js?v=1.4.13';
-import { migrateStickerCatalogue } from './default-stickers.js?v=1.4.13';
-import { htmlFilterRules } from './html-filters.js?v=1.4.13';
-import { probeConnection } from './connection-test.js?v=1.4.13';
-import { LibrarySync, sharedState, applyShared, equalSync } from './library-sync.js?v=1.4.13';
-import { AutoSync } from './auto-sync.js?v=1.4.13';
-import { readerToken } from './regex-card.js?v=1.4.13';
-import { syncCharacterBooks } from './character-sources.js?v=1.4.13';
-import { ReaderAssets } from './reader-assets.js?v=1.4.13';
-import { defaultRegexSelection, selectedRegexRules, extractThinkingBlocks, parseThinkTagList } from './preset-regex.js?v=1.4.13';
-import { generateTitle } from './story-title.js?v=1.4.13';
-import { parsePhoneReport, serializePhone, safeStickerUrl, editablePhoneText, savePhoneEdit, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.13';
-import { PROSE_PREVIEW_TITLE, PROSE_PREVIEW_CONTENT } from './theme-preview.js?v=1.4.13';
-import { VERSION, modeLabel, clone, id, newStory, appendChapter, snapshotChapterSwipe, invalidateSummaries, removeCategory, filterStories } from './model.js?v=1.4.13';
-import { LibraryStore } from './storage.js?v=1.4.13';
-import { BUILTIN_THEMES, validateTheme, resolveTheme, captureReadingTheme, resolveChapterTheme, removeImportedTheme } from './themes.js?v=1.4.13';
-import { renderReader, buildTypographyCss } from './reader.js?v=1.4.13';
-import { proseDiagnosticText, originalProse } from './prose-diagnostics.js?v=1.4.13';
-import { cleanHtml, htmlIssue, htmlDocument, HTML_SANDBOX } from './html-work.js?v=1.4.13';
-import { PHONE_EXAMPLES } from './phone-examples.js?v=1.4.13';
-import { phoneIcon } from './phone-assets.js?v=1.4.13';
-import { generateChapter, ensureSummaries, contentLength } from './generation.js?v=1.4.13';
-import { buildMessages, normalizeMemoryInjectConfig } from './prompt.js?v=1.4.13';
+import { readStickerFiles, localStickerUrl } from './sticker-files.js?v=1.4.14';
+import { phoneAppearance, avatarUrl, avatarFile, checkAvatarImage } from './phone-appearance.js?v=1.4.14';
+import { libraryBackup, restoreLibraryBackup } from './library-backup.js?v=1.4.14';
+import { limitDraftStories } from './draft-retention.js?v=1.4.14';
+import { readerFullscreen, readingIcon } from './reader-fullscreen.js?v=1.4.14';
+import { USER_AVATAR, CHAR_AVATAR } from './avatar-data.js?v=1.4.14';
+import { installLauncherStyle } from './launcher.js?v=1.4.14';
+import { completionSound } from './completion-sound.js?v=1.4.14';
+import { filterScripts, newScriptDraft, saveScriptDraft, scriptModeLabel, scriptToPrompt, parseTags, parseScriptImport, prepareScriptImport, formatScriptExport } from './scripts.js?v=1.4.14';
+import { migrateStickerCatalogue } from './default-stickers.js?v=1.4.14';
+import { htmlFilterRules } from './html-filters.js?v=1.4.14';
+import { probeConnection } from './connection-test.js?v=1.4.14';
+import { LibrarySync, sharedState, applyShared, equalSync } from './library-sync.js?v=1.4.14';
+import { AutoSync } from './auto-sync.js?v=1.4.14';
+import { readerToken } from './regex-card.js?v=1.4.14';
+import { syncCharacterBooks } from './character-sources.js?v=1.4.14';
+import { ReaderAssets } from './reader-assets.js?v=1.4.14';
+import { defaultRegexSelection, selectedRegexRules, extractThinkingBlocks, parseThinkTagList } from './preset-regex.js?v=1.4.14';
+import { generateTitle } from './story-title.js?v=1.4.14';
+import { parsePhoneReport, serializePhone, safeStickerUrl, editablePhoneText, savePhoneEdit, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.14';
+import { PROSE_PREVIEW_TITLE, PROSE_PREVIEW_CONTENT } from './theme-preview.js?v=1.4.14';
+import { VERSION, modeLabel, clone, id, newStory, appendChapter, snapshotChapterSwipe, invalidateSummaries, removeCategory, filterStories } from './model.js?v=1.4.14';
+import { LibraryStore } from './storage.js?v=1.4.14';
+import { BUILTIN_THEMES, validateTheme, resolveTheme, captureReadingTheme, resolveChapterTheme, removeImportedTheme } from './themes.js?v=1.4.14';
+import { renderReader, buildTypographyCss } from './reader.js?v=1.4.14';
+import { proseDiagnosticText, originalProse } from './prose-diagnostics.js?v=1.4.14';
+import { cleanHtml, htmlIssue, htmlDocument, HTML_SANDBOX } from './html-work.js?v=1.4.14';
+import { PHONE_EXAMPLES } from './phone-examples.js?v=1.4.14';
+import { phoneIcon } from './phone-assets.js?v=1.4.14';
+import { generateChapter, ensureSummaries, contentLength } from './generation.js?v=1.4.14';
+import { buildMessages, normalizeMemoryInjectConfig } from './prompt.js?v=1.4.14';
 import {
   getAutoRetryLogs,
   clearAutoRetryLogs,
   getAutoRetryRuntimeState,
   forceStopAutoRetry,
-} from './auto-retry.js?v=1.4.13';
-import { errorRecord } from './errors.js?v=1.4.13';
-import { categoryFiles, makeZip, download } from './archive.js?v=1.4.13';
-import { canExportText, storyHtmlFile, storyTextFile } from './story-export.js?v=1.4.13';
-import { normalizeMemorySource } from './baibai-memory.js?v=1.4.13';
+} from './auto-retry.js?v=1.4.14';
+import { errorRecord } from './errors.js?v=1.4.14';
+import { categoryFiles, makeZip, download } from './archive.js?v=1.4.14';
+import { canExportText, storyHtmlFile, storyTextFile } from './story-export.js?v=1.4.14';
+import { normalizeMemorySource } from './baibai-memory.js?v=1.4.14';
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -116,6 +116,12 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
   let generationError = null, nativePanel = null, wandEntry = null, refreshRegexOptions = () => {}, catalogRequest = 0;
   const finishedSound = completionSound();
   const readingWarnings = new Set(), readerTokens = new WeakMap();
+  const promptSourceListeners = new Set();
+  const notifyPromptSourceChanged = () => {
+    for (const cb of promptSourceListeners) {
+      try { cb(); } catch {}
+    }
+  };
   const onReaderMessage = event => {
     const data = event.data;
     if (!data || data.type !== 'shunxi-reader-error' || typeof data.error !== 'string') return;
@@ -256,6 +262,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
     if (retained !== state) {
       state.stories = state.stories.filter(story => !removed.has(story.id));
     }
+    notifyPromptSourceChanged();
   }
   function scheduleSave() {
     if (!ready || disposed || !store.health.writable) return;
@@ -2461,13 +2468,19 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
     });
     const offSource = host.onPromptSourceChange?.(() => {
       if (closed) return;
-      if (sourceMode !== 'history') scheduleAutoRefresh(350);
+      if (sourceMode !== 'history') scheduleAutoRefresh(300);
     });
+    const onLocalSource = () => {
+      if (closed) return;
+      if (sourceMode !== 'history') scheduleAutoRefresh(200);
+    };
+    promptSourceListeners.add(onLocalSource);
     pop.addEventListener('close', () => {
       closed = true;
       clearTimeout(refreshTimer);
       offLog?.();
       offSource?.();
+      promptSourceListeners.delete(onLocalSource);
     }, { once: true });
 
     void refreshData();
@@ -2475,7 +2488,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
 
   function settingsPage() {
     const s = state.settings;
-    const update = (key, value) => { s[key] = value; scheduleSave(); };
+    const update = (key, value) => { s[key] = value; scheduleSave(); notifyPromptSourceChanged(); };
     const settingNumber = (title, key, min, max, hint) => label(title, el('input', { type: 'number', min, max, value: s[key], onInput: e => { const v = Number(e.target.value); if (e.target.value !== '' && Number.isFinite(v) && v >= min && v <= max) update(key, Math.floor(v)); }, onChange: e => { const v = Number(e.target.value); if (!Number.isFinite(v) || v < min || v > max) { e.target.value = s[key]; return notify(`${title}需在 ${min}–${max} 之间。`, true); } update(key, Math.floor(v)); } }), hint);
     const keyInput = el('input', { type: 'password', autocomplete: 'off', value: host.getKey(), placeholder: 'API Key', onInput: e => { try { host.setKey(e.target.value.trim()); } catch (error) { report(error); } } });
     const apiActions = el('div', { class:'api-actions' });
@@ -2537,7 +2550,15 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
         await store.save(incoming,{syncMeta:null}); state = incoming; storyId = state.stories[0]?.id || null; root.dataset.theme = launcher.dataset.theme = state.settings.theme; launcher.hidden = !state.settings.launcherEnabled; nativePanel?.sync(state.settings.launcherEnabled); render(); notify('备份已恢复。');
       });
     }) });
-    return el('section', { class: 'page settings-page' }, el('div', { class: 'page-heading' }, el('h1', {}, '设置', el('small', { class: 'muted', style: 'font-size:12px;font-weight:400;margin-left:8px' }, `v${VERSION}`)), el('div', { style: 'display:flex;gap:8px;align-items:center' }, button('清缓存刷新', () => action(async () => { notify('正在清理瞬息缓存并刷新…'); try { if (typeof globalThis.__shunxiPurgeCaches__ === 'function') await globalThis.__shunxiPurgeCaches__(); localStorage.removeItem('shunxi.runtime.lastVersion.v1'); } catch {} setTimeout(() => location.reload(), 100); }), { class: 'text-button' }), button('刷新酒馆资料', () => refreshCatalog(), { class: 'text-button' }))),
+    const runHotReload = () => action(async () => {
+      if (task) throw new Error('请先停止当前生成任务，再热重载插件。');
+      if (typeof globalThis.__shunxiHotReload__ !== 'function') {
+        throw new Error('当前入口不支持插件内热重载，请手动更新扩展后重试。');
+      }
+      notify('正在仅热重载瞬息插件（不会刷新酒馆）…');
+      await globalThis.__shunxiHotReload__({ reopenTab: tab, forceOpen: dialog.open });
+    });
+    return el('section', { class: 'page settings-page' }, el('div', { class: 'page-heading' }, el('h1', {}, '设置', el('small', { class: 'muted', style: 'font-size:12px;font-weight:400;margin-left:8px' }, `v${VERSION}`)), el('div', { style: 'display:flex;gap:8px;align-items:center' }, button('热重载插件', runHotReload, { class: 'text-button', title: '仅清理瞬息自身缓存并重新加载插件界面，不会刷新或重启酒馆' }), button('刷新酒馆资料', () => refreshCatalog(), { class: 'text-button' }))),
       el('section', { class: 'settings-group' }, el('h2', {}, '人物与资料'),
         el('div', { class: 'sources-compact' }, sourceRow('当前角色', el('div', { class: 'source-text' }, el('strong', {}, catalog.currentCharacter || '未打开角色聊天'))),
           sourceRow('当前面具', el('div', { class: 'source-text persona-current' }, el('strong', {}, s.personaMode === 'custom' ? s.customPersonaName || '我' : catalog.currentPersona || '我'), (() => { const arrow = button('', editPersona, { class: 'source-arrow icon-button', 'aria-label': '编辑当前面具' }); arrow.innerHTML = phoneIcon('arrow'); return arrow; })())),
@@ -2854,17 +2875,10 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
       el('section', { class: 'settings-group update-group' },
         el('h2', {}, '更新'),
         el('p', {}, `当前版本 · ${VERSION}`),
-        el('p', { class: 'muted' }, '更新扩展后启动时会自动检测 manifest 版本变化并清理旧缓存；若宿主/WebView 仍显示旧界面，可点击下方按钮强制清缓存并刷新。'),
+        el('p', { class: 'muted' }, '更新扩展后点击下方「热重载插件」，仅清理瞬息自身缓存并原地重建插件面板，不会刷新或重启酒馆。'),
         el('div', { class: 'actions', style: 'margin-top:8px' },
           button('检查更新', () => action(async () => { notify('正在检查更新…'); notify(await host.checkUpdate()); })),
-          button('强制清缓存并刷新', () => action(async () => {
-            notify('正在清理瞬息缓存并刷新页面…');
-            try {
-              if (typeof globalThis.__shunxiPurgeCaches__ === 'function') await globalThis.__shunxiPurgeCaches__();
-              localStorage.removeItem('shunxi.runtime.lastVersion.v1');
-            } catch {}
-            setTimeout(() => location.reload(), 120);
-          }), { class: 'outline' })
+          button('热重载插件', runHotReload, { class: 'outline', title: '仅清理瞬息自身缓存并重新加载插件，不刷新酒馆' })
         )
       ),
       el('section', { class: 'settings-group' }, el('h2', {}, '报错记录'), el('div', { class: 'error-list', 'aria-live': 'polite' }, errorRows())));
@@ -3039,5 +3053,12 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
   host.onCharacterChange?.(() => { if (ready) refreshCatalog(false); });
   if (preview) open();
   const initialLoad = initialize();
-  return { open, ready: initialLoad, retry: initialize, async dispose() { disposed = true; autoSync?.dispose(); finishedSound.dispose(); wandEntry?.dispose(); fullscreen.dispose(); sync?.dispose(); stop(); launcherObserver.disconnect(); filterObserver.disconnect(); filterLayouts.clear(); clearTimeout(saveTimer); clearTimeout(checkpointTimer); clearTimeout(noticeTimer); if (imageCommit) await imageCommit.catch(() => {}); if (ready&&store.health.writable) await store.save(state).catch(() => {}); await store?.close(); host.dispose(); window.removeEventListener('message', onReaderMessage); window.removeEventListener('resize', placeLauncher); window.removeEventListener('beforeunload', beforeUnload); window.removeEventListener('pagehide', flushInputs); document.removeEventListener('visibilitychange', onVisibilityChange); window.removeEventListener('online',onOnline);window.removeEventListener('offline',onOffline);nativePanel?.dispose(); launcher.remove(); removeLauncherStyle(); root.remove(); } };
+  const openTab = nextTab => {
+    if (['generate', 'scripts', 'library', 'themes', 'settings'].includes(nextTab)) {
+      tab = nextTab;
+    }
+    open();
+    if (ready) render(true);
+  };
+  return { open, openTab, ready: initialLoad, retry: initialize, async dispose() { disposed = true; promptSourceListeners.clear(); autoSync?.dispose(); finishedSound.dispose(); wandEntry?.dispose(); fullscreen.dispose(); sync?.dispose(); stop(); launcherObserver.disconnect(); filterObserver.disconnect(); filterLayouts.clear(); clearTimeout(saveTimer); clearTimeout(checkpointTimer); clearTimeout(noticeTimer); if (imageCommit) await imageCommit.catch(() => {}); if (ready&&store.health.writable) await store.save(state).catch(() => {}); await store?.close(); host.dispose(); window.removeEventListener('message', onReaderMessage); window.removeEventListener('resize', placeLauncher); window.removeEventListener('beforeunload', beforeUnload); window.removeEventListener('pagehide', flushInputs); document.removeEventListener('visibilitychange', onVisibilityChange); window.removeEventListener('online',onOnline);window.removeEventListener('offline',onOffline);nativePanel?.dispose(); launcher.remove(); removeLauncherStyle(); root.remove(); } };
 }
