@@ -1,9 +1,9 @@
-import { ServerLibrary } from './sync-remote.js?v=1.4.15';
-import { clone, id } from './model.js?v=1.4.15';
-import { mountExtensionPanel } from './extension-panel.js?v=1.4.15';
-import { mountWandEntry } from './wand-entry.js?v=1.4.15';
-import { normalizeRegexRules, stripDefaultFilters } from './preset-regex.js?v=1.4.15';
-import { normalizeMemoryInjectConfig } from './prompt.js?v=1.4.15';
+import { ServerLibrary } from './sync-remote.js?v=2.0.0';
+import { clone, id } from './model.js?v=2.0.0';
+import { mountExtensionPanel } from './extension-panel.js?v=2.0.0';
+import { mountWandEntry } from './wand-entry.js?v=2.0.0';
+import { normalizeRegexRules, stripDefaultFilters } from './preset-regex.js?v=2.0.0';
+import { normalizeMemoryInjectConfig } from './prompt.js?v=2.0.0';
 import {
   readBaiBaiMemory,
   inspectBaiBaiStatus,
@@ -12,7 +12,7 @@ import {
   inspectPluginMemoryStatus,
   hasInjectedPluginMemory,
   normalizeMemorySource,
-} from './baibai-memory.js?v=1.4.15';
+} from './baibai-memory.js?v=2.0.0';
 import {
   executeWithAutoRetry,
   createMainChatAutoRetryBridge,
@@ -20,7 +20,7 @@ import {
   clearAutoRetryLogs,
   getAutoRetryRuntimeState,
   forceStopAutoRetry,
-} from './auto-retry.js?v=1.4.15';
+} from './auto-retry.js?v=2.0.0';
 
 export function normalizeEndpoint(value) {
   let url;
@@ -263,44 +263,20 @@ export class TavernHost {
     const keys = [
       'CHAT_CHANGED',
       'CHARACTER_EDITED',
-      'CHARACTER_PAGE_LOADED',
       'WORLDINFO_SETTINGS_UPDATED',
-      'WORLDINFO_UPDATED',
       'MESSAGE_SENT',
       'MESSAGE_RECEIVED',
       'MESSAGE_DELETED',
       'MESSAGE_SWIPED',
-      'OAI_PRESET_CHANGED_BEFORE',
       'OAI_PRESET_CHANGED_AFTER',
-      'SETTINGS_UPDATED',
     ];
     const names = [...new Set(keys.map(key => c.eventTypes?.[key]).filter(Boolean))];
     for (const name of names) c.eventSource.on(name, callback);
-
-    const onExternalMemory = () => { try { callback(); } catch {} };
-    const win = typeof window !== 'undefined' ? window : null;
-    if (win) {
-      win.addEventListener('st-baibai-book:ready', onExternalMemory);
-      win.addEventListener('st-baibai-book:changed', onExternalMemory);
-    }
-    let offMk = null;
-    try {
-      const mk = globalThis.qqj_v3_public_bridge_v1 || win?.qqj_v3_public_bridge_v1;
-      if (typeof mk?.subscribeReadiness === 'function') {
-        offMk = mk.subscribeReadiness(onExternalMemory);
-      }
-    } catch {}
-
     let removed = false;
     const off = () => {
       if (removed) return;
       removed = true;
       for (const name of names) c.eventSource.removeListener(name, callback);
-      if (win) {
-        win.removeEventListener('st-baibai-book:ready', onExternalMemory);
-        win.removeEventListener('st-baibai-book:changed', onExternalMemory);
-      }
-      try { offMk?.(); } catch {}
       const idx = this.disposers.indexOf(off);
       if (idx >= 0) this.disposers.splice(idx, 1);
     };

@@ -1,6 +1,6 @@
-import { cleanHtml, renderHtmlCollection } from './html-work.js?v=1.4.15';
-import { renderReader } from './reader.js?v=1.4.15';
-import { resolveChapterTheme } from './themes.js?v=1.4.15';
+import { cleanHtml, renderHtmlCollection } from './html-work.js?v=2.0.0';
+import { renderReader } from './reader.js?v=2.0.0';
+import { resolveChapterTheme } from './themes.js?v=2.0.0';
 
 const encoder = new TextEncoder();
 const crcTable = new Uint32Array(256).map((_, i) => { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });

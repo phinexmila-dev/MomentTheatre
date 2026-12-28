@@ -1,4 +1,4 @@
-import {canonical,sha256} from './sync-integrity.js?v=1.4.15';
+import {canonical,sha256} from './sync-integrity.js?v=2.0.0';
 
 export const RECORD_CHARS=128*1024, PAGE_SIZE=64;
 const hashPattern=/^[a-f0-9]{64}$/;

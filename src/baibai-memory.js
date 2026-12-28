@@ -4,8 +4,8 @@ import {
   readMyriadKnotsMemory,
   readMyriadKnotsStructured,
   inspectMyriadKnotsStatus,
-} from './myriad-knots-memory.js?v=1.4.15';
-import { splitRecentAndOlder, bm25RecallOlder } from './memory-recall.js?v=1.4.15';
+} from './myriad-knots-memory.js?v=2.0.0';
+import { splitRecentAndOlder, bm25RecallOlder } from './memory-recall.js?v=2.0.0';
 
 export const MEMORY_SOURCE_MODES = Object.freeze(['auto', 'myriad_knots', 'baibai', 'both', 'off']);
 
@@ -158,7 +158,7 @@ function formatBaiBaiSections(snapshot, history, options = {}) {
       id: 'mainline',
       title: '主线约定与悬念（柏宝书）',
       count: planLines.length,
-      text: planLines.join('\n'),
+      text: bounded(planLines.join('\n'), 4000),
     });
   }
 
@@ -175,7 +175,7 @@ function formatBaiBaiSections(snapshot, history, options = {}) {
     if (ch.affinity !== undefined && ch.affinity !== null) bits.push(`好感：${ch.affinity}`);
     if (ch.attitude) bits.push(`态度：${ch.attitude}`);
     if (ch.status || ch.state) bits.push(`状态：${ch.status || ch.state}`);
-    if (ch.note || ch.summary) bits.push(normalizeText(String(ch.note || ch.summary)));
+    if (ch.note || ch.summary) bits.push(bounded(String(ch.note || ch.summary), 120));
     relationLines.push(`- ${name}${bits.length ? `（${bits.join('；')}）` : ''}`);
   }
   for (const n of npcs) {
@@ -192,7 +192,7 @@ function formatBaiBaiSections(snapshot, history, options = {}) {
       id: 'cse',
       title: '人物关系与状态（柏宝书）',
       count: relationLines.length,
-      text: relationLines.join('\n'),
+      text: bounded(relationLines.join('\n'), 5000),
     });
   }
 
@@ -206,7 +206,7 @@ function formatBaiBaiSections(snapshot, history, options = {}) {
     recalledTimelineHits = bm25RecallOlder(olderTimeline, {
       query,
       focusQuery: options.focusQuery || '',
-      limit: olderTimeline.length,
+      limit: 12,
       getText: ev => typeof ev === 'string' ? ev : [ev?.time || ev?.date, ev?.title || ev?.event, ev?.summary || ev?.description || ev?.detail].filter(Boolean).join('：'),
     });
   }
@@ -218,7 +218,7 @@ function formatBaiBaiSections(snapshot, history, options = {}) {
       if (typeof ev === 'string') return `- [更早事件召回] ${ev.trim()}`;
       const when = normalizeText(ev?.time || ev?.date || '');
       const title = normalizeText(ev?.title || ev?.event || ev?.summary || ev?.description || '');
-      return `- [更早事件召回${when ? ` · ${when}` : ''}] ${title}`;
+      return `- [更早事件召回${when ? ` · ${when}` : ''}] ${bounded(title, 200)}`;
     }).filter(Boolean);
     sections.push({
       plugin: 'baibai',
@@ -226,7 +226,7 @@ function formatBaiBaiSections(snapshot, history, options = {}) {
       id: 'recall_timeline',
       title: `更早事件召回（从前 ${olderTimeline.length} 条中命中 ${recalledTimelineHits.length} 条）`,
       count: recalledTimelineHits.length,
-      text: recalledLines.join('\n'),
+      text: bounded(recalledLines.join('\n'), 5000),
     });
   }
 
@@ -236,7 +236,7 @@ function formatBaiBaiSections(snapshot, history, options = {}) {
     const when = normalizeText(ev.time || ev.date || '');
     const title = normalizeText(ev.title || ev.event || ev.summary || ev.description || '');
     if (!title && !when) return '';
-    return `- ${when ? `[${when}] ` : ''}${title}`;
+    return `- ${when ? `[${when}] ` : ''}${bounded(title, 180)}`;
   }).filter(Boolean);
   if (timelineLines.length) {
     sections.push({
@@ -245,20 +245,20 @@ function formatBaiBaiSections(snapshot, history, options = {}) {
       id: 'timeline',
       title: `最近事件时间线（直发最近 ${recentTimeline.length} / 共 ${validTimeline.length} 条）`,
       count: timelineLines.length,
-      text: timelineLines.join('\n'),
+      text: bounded(timelineLines.join('\n'), 5000),
     });
   }
 
   // 6) Life details / items
   const extraLines = [];
   if (Array.isArray(snapshot?.items) && snapshot.items.length) {
-    const items = snapshot.items.map(it => typeof it === 'string' ? it : [it?.name || it?.id, it?.owner ? `(${it.owner})` : ''].filter(Boolean).join('')).filter(Boolean);
+    const items = snapshot.items.slice(0, 15).map(it => typeof it === 'string' ? it : [it?.name || it?.id, it?.owner ? `(${it.owner})` : ''].filter(Boolean).join('')).filter(Boolean);
     if (items.length) extraLines.push(`关键物品：${items.join('、')}`);
   }
   if (Array.isArray(snapshot?.lifeDetails) && snapshot.lifeDetails.length) {
-    for (const d of snapshot.lifeDetails.filter(x => x && x.tier !== 'archive')) {
+    for (const d of snapshot.lifeDetails.filter(x => x && x.tier !== 'archive').slice(0, 15)) {
       const text = normalizeText(d.text || d.content || '');
-      if (text) extraLines.push(`- [${normalizeText(d.subject || '记录')}] ${text}`);
+      if (text) extraLines.push(`- [${normalizeText(d.subject || '记录')}] ${bounded(text, 160)}`);
     }
   }
   if (extraLines.length) {
@@ -268,7 +268,7 @@ function formatBaiBaiSections(snapshot, history, options = {}) {
       id: 'people',
       title: '档案与物品（柏宝书）',
       count: extraLines.length,
-      text: extraLines.join('\n'),
+      text: bounded(extraLines.join('\n'), 3500),
     });
   }
 
@@ -281,21 +281,21 @@ function formatBaiBaiSections(snapshot, history, options = {}) {
     recalledHistoryHits = bm25RecallOlder(olderHistory, {
       query,
       focusQuery: options.focusQuery || '',
-      limit: olderHistory.length,
+      limit: 8,
       getText: p => p,
     });
   }
 
   if (recalledHistoryHits.length) {
     recallUsed = true;
-    const recalledHistLines = recalledHistoryHits.map(h => `- [更早剧情召回] ${normalizeText(h.item)}`);
+    const recalledHistLines = recalledHistoryHits.map(h => `- [更早剧情召回] ${bounded(h.item, 350)}`);
     sections.push({
       plugin: 'baibai',
       pluginName: '柏宝书',
       id: 'recall_history',
       title: `更早剧情召回（从前 ${olderHistory.length} 段中命中 ${recalledHistoryHits.length} 段）`,
       count: recalledHistoryHits.length,
-      text: recalledHistLines.join('\n\n'),
+      text: bounded(recalledHistLines.join('\n\n'), 6000),
     });
   }
 
@@ -307,7 +307,7 @@ function formatBaiBaiSections(snapshot, history, options = {}) {
       id: 'floors',
       title: `直接发送的近期剧情（最近 ${recentHistory.length} / 共 ${rawHistoryParagraphs.length} 段）`,
       count: recentHistory.length,
-      text: recentHistText,
+      text: bounded(recentHistText, 10000),
     });
   }
 

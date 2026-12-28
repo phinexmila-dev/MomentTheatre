@@ -5,14 +5,28 @@
 //   - Latest `maxSummaryFloors` (e.g. 100) floors are sent verbatim in the direct recent window.
 //   - Earlier floors OUTSIDE the window (e.g. the previous 500 floors) are indexed with BM25
 //     and recalled when relevant to the prompt / continuation request (plus official readContext()).
-import { splitRecentAndOlder, bm25RecallOlder } from './memory-recall.js?v=1.4.15';
+import { splitRecentAndOlder, bm25RecallOlder } from './memory-recall.js?v=2.0.0';
 
 const MAX_SUMMARY_FLOORS = 25;
 const MAX_OLDER_RECALL_FLOORS = 18;
+const MAX_CSE_SUBJECTS = 24;
+const MAX_PEOPLE = 24;
+const MAX_MATTERS = 24;
+const MAX_EVENTS = 30;
+const MAX_SECTION_CHARS = 10000;
+const MAX_RECALL_CHARS = 10000;
+const MAX_TOTAL_CHARS = 32000;
 
 function normalizeText(value) {
   if (typeof value !== 'string') return '';
   return value.replace(/\r\n/g, '\n').trim();
+}
+
+function bounded(text, maxChars) {
+  const clean = normalizeText(text);
+  if (!clean) return '';
+  if (!Number.isFinite(maxChars) || maxChars <= 0 || clean.length <= maxChars) return clean;
+  return clean.slice(0, maxChars).trimEnd() + '…';
 }
 
 function resolveGlobalBridge(root, key) {
@@ -98,9 +112,10 @@ function partitionAndRecallFloors(floors, { maxSummaryFloors = MAX_SUMMARY_FLOOR
   };
 }
 
-function formatCseEntries(entries) {
+function formatCseEntries(entries, limit = 8) {
   if (!Array.isArray(entries) || !entries.length) return '';
   return entries
+    .slice(-limit)
     .map(item => {
       const t = normalizeText(item?.text);
       if (!t) return '';
@@ -114,16 +129,16 @@ function formatCseEntries(entries) {
     .join('；');
 }
 
-function formatCse(currentSubjects) {
+function formatCse(currentSubjects, maxSubjects = MAX_CSE_SUBJECTS) {
   if (!Array.isArray(currentSubjects) || !currentSubjects.length) return { text: '', count: 0 };
   const lines = [];
-  for (const subj of currentSubjects) {
+  for (const subj of currentSubjects.slice(0, maxSubjects)) {
     const name = normalizeText(subj?.displayName);
     if (!name) continue;
     const parts = [];
-    const core = formatCseEntries(subj?.core);
-    const adaptive = formatCseEntries(subj?.adaptive);
-    const situational = formatCseEntries(subj?.situational);
+    const core = formatCseEntries(subj?.core, 6);
+    const adaptive = formatCseEntries(subj?.adaptive, 6);
+    const situational = formatCseEntries(subj?.situational, 6);
     if (core) parts.push(`核心：${core}`);
     if (adaptive) parts.push(`关系/变化：${adaptive}`);
     if (situational) parts.push(`当前情境：${situational}`);
@@ -132,28 +147,30 @@ function formatCse(currentSubjects) {
   return { text: lines.join('\n'), count: lines.length };
 }
 
-function formatPeople(peopleItems) {
+function formatPeople(peopleItems, maxPeople = MAX_PEOPLE) {
   if (!Array.isArray(peopleItems) || !peopleItems.length) return { text: '', count: 0 };
-  const selected = peopleItems.filter(p => p && (p.selected || p.profiled || p.identityBrief));
+  const selected = peopleItems
+    .filter(p => p && (p.selected || p.profiled || p.identityBrief))
+    .slice(0, maxPeople);
   const lines = [];
   for (const p of selected) {
     const name = normalizeText(p.displayName || p.entityDisplayName || p.profile?.name);
     if (!name) continue;
     const bits = [];
     if (Array.isArray(p.aliases) && p.aliases.length) {
-      bits.push(`别名：${p.aliases.join('、')}`);
+      bits.push(`别名：${p.aliases.slice(0, 4).join('、')}`);
     }
     const profile = p.profile && typeof p.profile === 'object' ? p.profile : null;
     if (profile) {
       if (normalizeText(profile.socialIdentity)) bits.push(normalizeText(profile.socialIdentity));
       else if (normalizeText(profile.occupation)) bits.push(normalizeText(profile.occupation));
-      if (normalizeText(profile.organization)) bits.push(`阵营：${normalizeText(profile.organization)}`);
-      if (normalizeText(profile.identityRelations)) bits.push(`关系：${normalizeText(profile.identityRelations)}`);
-      if (normalizeText(profile.personality)) bits.push(`性格：${normalizeText(profile.personality)}`);
-      if (normalizeText(profile.expression)) bits.push(`表达：${normalizeText(profile.expression)}`);
-      if (normalizeText(profile.background)) bits.push(`背景：${normalizeText(profile.background)}`);
+      if (normalizeText(profile.organization)) bits.push(`阵营：${bounded(profile.organization, 50)}`);
+      if (normalizeText(profile.identityRelations)) bits.push(`关系：${bounded(profile.identityRelations, 100)}`);
+      if (normalizeText(profile.personality)) bits.push(`性格：${bounded(profile.personality, 80)}`);
+      if (normalizeText(profile.expression)) bits.push(`表达：${bounded(profile.expression, 60)}`);
+      if (normalizeText(profile.background)) bits.push(`背景：${bounded(profile.background, 80)}`);
     } else if (normalizeText(p.identityBrief)) {
-      bits.push(normalizeText(p.identityBrief));
+      bits.push(bounded(p.identityBrief, 140));
     }
     if (bits.length) lines.push(`- ${name}（${bits.join('；')}）`);
   }
@@ -184,11 +201,11 @@ function formatQianshiData(qianshiSnap, query = '', focusQuery = '') {
     ? bm25RecallOlder(inactiveMatters, {
       query,
       focusQuery,
-      limit: inactiveMatters.length,
+      limit: Math.max(4, MAX_MATTERS - activeMatters.length),
       getText: m => `${m.title || ''} ${m.description || ''} ${(m.people || []).map(p => p?.name || p || '').join(' ')}`,
     }).map(h => h.item)
-    : inactiveMatters;
-  const pickedMatters = [...activeMatters, ...recalledInactive];
+    : inactiveMatters.slice(-Math.max(0, MAX_MATTERS - activeMatters.length));
+  const pickedMatters = [...activeMatters, ...recalledInactive].slice(0, MAX_MATTERS);
 
   const matterLines = pickedMatters.map(m => {
     const title = normalizeText(m.title);
@@ -197,18 +214,29 @@ function formatQianshiData(qianshiSnap, query = '', focusQuery = '') {
     const st = MATTER_STATUS_LABELS[m.status] || normalizeText(m.status) || '进行中';
     const follow = m.following ? '★关注' : '';
     const timeBits = [normalizeText(m.storyTime), m.scheduledTime ? `约定:${normalizeText(m.scheduledTime)}` : ''].filter(Boolean).join(' / ');
-    const meta = [st, follow, timeBits, people.length ? `人物:${people.join('、')}` : ''].filter(Boolean).join('｜');
-    return `- ${title || '未命名事项'}（${meta}）${desc ? `：${desc}` : ''}`;
+    const meta = [st, follow, timeBits, people.length ? `人物:${people.slice(0, 6).join('、')}` : ''].filter(Boolean).join('｜');
+    return `- ${title || '未命名事项'}（${meta}）${desc ? `：${bounded(desc, 180)}` : ''}`;
   });
 
   const rawEvents = Array.isArray(qianshiSnap.events) ? qianshiSnap.events : [];
   const validEvents = rawEvents.filter(e => e && (normalizeText(e.title) || normalizeText(e.description)));
-  const eventLines = validEvents.map(e => {
+  const { older: olderEvents, recent: recentEvents } = splitRecentAndOlder(validEvents, Math.ceil(MAX_EVENTS / 2));
+  const recalledEvents = hasQ && olderEvents.length
+    ? bm25RecallOlder(olderEvents, {
+      query,
+      focusQuery,
+      limit: Math.floor(MAX_EVENTS / 2),
+      getText: e => `${e.title || ''} ${e.description || ''} ${(e.people || []).map(p => p?.name || p || '').join(' ')}`,
+    }).map(h => h.item)
+    : olderEvents.slice(-Math.floor(MAX_EVENTS / 2));
+  const pickedEvents = [...recalledEvents, ...recentEvents];
+
+  const eventLines = pickedEvents.map(e => {
     const floor = Number.isInteger(e.sourceMessageIndex) ? `第${e.sourceMessageIndex}楼` : Number.isInteger(e.sourceAssistantSeq) ? `AI#${e.sourceAssistantSeq}` : '';
     const when = normalizeText(e.storyTime);
     const tag = [floor, when].filter(Boolean).join(' · ');
-    const people = Array.isArray(e.people) ? e.people.map(p => normalizeText(p?.name || p)).filter(Boolean).join('、') : '';
-    return `- ${tag ? `[${tag}] ` : ''}${normalizeText(e.title) || '事件'}${people ? `（${people}）` : ''}${normalizeText(e.description) ? `：${normalizeText(e.description)}` : ''}`;
+    const people = Array.isArray(e.people) ? e.people.map(p => normalizeText(p?.name || p)).filter(Boolean).slice(0, 5).join('、') : '';
+    return `- ${tag ? `[${tag}] ` : ''}${normalizeText(e.title) || '事件'}${people ? `（${people}）` : ''}${normalizeText(e.description) ? `：${bounded(e.description, 150)}` : ''}`;
   });
 
   const mainlineParts = [];
@@ -252,7 +280,7 @@ function buildSectionsAndPrompt({ olderRecall, officialRecallText, prequelText, 
       id: 'recall_older',
       title: `窗口外召回记忆（从更早 ${olderRecall.olderPoolCount} 楼中命中 ${olderRecall.recalledCount} 楼）`,
       count: olderRecall.recalledCount,
-      text: normalizeText(olderRecall.recalledText),
+      text: bounded(olderRecall.recalledText, MAX_RECALL_CHARS),
     });
   }
   // 2) Official MyriadKnots readContext / prepared prompt recall
@@ -261,23 +289,23 @@ function buildSectionsAndPrompt({ olderRecall, officialRecallText, prequelText, 
       id: 'recall',
       title: '插件原生按题召回（readContext / 主聊快照）',
       count: officialRecallText.split('\n').filter(Boolean).length,
-      text: normalizeText(officialRecallText),
+      text: bounded(officialRecallText, MAX_RECALL_CHARS),
     });
   }
   if (prequelText) {
-    sections.push({ id: 'prequel', title: '前情提要', count: 1, text: normalizeText(prequelText) });
+    sections.push({ id: 'prequel', title: '前情提要', count: 1, text: bounded(prequelText, MAX_SECTION_CHARS) });
   }
   if (qianshi?.mainlineText) {
-    sections.push({ id: 'mainline', title: '主线与跟进事项（千事）', count: qianshi.mainlineCount, text: normalizeText(qianshi.mainlineText) });
+    sections.push({ id: 'mainline', title: '主线与跟进事项（千事）', count: qianshi.mainlineCount, text: bounded(qianshi.mainlineText, 6000) });
   }
   if (qianshi?.timelineText) {
-    sections.push({ id: 'timeline', title: '事件时间线（千事）', count: qianshi.timelineCount, text: normalizeText(qianshi.timelineText) });
+    sections.push({ id: 'timeline', title: '事件时间线（千事）', count: qianshi.timelineCount, text: bounded(qianshi.timelineText, 5000) });
   }
   if (cseRes?.text) {
-    sections.push({ id: 'cse', title: '人物关系与当前状态（双丝网）', count: cseRes.count, text: normalizeText(cseRes.text) });
+    sections.push({ id: 'cse', title: '人物关系与当前状态（双丝网）', count: cseRes.count, text: bounded(cseRes.text, 5000) });
   }
   if (peopleRes?.text) {
-    sections.push({ id: 'people', title: '人物档案（千人）', count: peopleRes.count, text: normalizeText(peopleRes.text) });
+    sections.push({ id: 'people', title: '人物档案（千人）', count: peopleRes.count, text: bounded(peopleRes.text, 4000) });
   }
   // 3) Direct recent window (verbatim last N floors)
   if (floorsRes?.recentText) {
@@ -285,11 +313,11 @@ function buildSectionsAndPrompt({ olderRecall, officialRecallText, prequelText, 
       id: 'floors',
       title: `直接发送的近期楼层（最近 ${floorsRes.recentCount} / 共 ${floorsRes.totalCount} 楼）`,
       count: floorsRes.recentCount,
-      text: normalizeText(floorsRes.recentText),
+      text: bounded(floorsRes.recentText, MAX_SECTION_CHARS),
     });
   }
 
-  const body = sections.map(s => `【${s.title}】\n${s.text}`).join('\n\n');
+  const body = bounded(sections.map(s => `【${s.title}】\n${s.text}`).join('\n\n'), MAX_TOTAL_CHARS);
   const promptMessage = body
     ? {
       role: 'system',
@@ -334,7 +362,7 @@ function collectMyriadKnotsSync(api, qianshiApi, options = {}) {
       const snap = api.getSnapshot();
       if (snap?.status === 'ready') {
         const snapHostId = normalizeText(snap.identity?.hostChatId);
-        if (!expectedHostChatId || !snapHostId || snapHostId === expectedHostChatId) {
+        if (!expectedHostId || !snapHostId || snapHostId === expectedHostChatId) {
           snapshot = snap;
           memoryStatus = normalizeText(snap.memory?.status) || 'ready';
         }
@@ -464,7 +492,8 @@ export async function readMyriadKnotsStructured(root = globalThis, options = {})
         query: query.slice(0, 8000),
         focusQuery: focusQuery.slice(0, 2000),
         participantNames,
-        maxCharacters: 40000, // Upstream ST-MyriadKnots API hard ceiling is 40000 chars.
+        maxCharacters: 12000,
+        maxSummaries: 12,
         recentSummaries: 0, // Recent floors are already sent verbatim in the direct window!
       });
       if (ctx?.status === 'ready') {
@@ -485,7 +514,7 @@ export async function readMyriadKnotsStructured(root = globalThis, options = {})
       const promptSnap = api.getPromptSnapshot();
       if (promptSnap?.status === 'ready') {
         const snapHostId = normalizeText(promptSnap.identity?.hostChatId);
-        if (!expectedHostChatId || !snapHostId || snapHostId === expectedHostChatId) {
+        if (!expectedHostChatId || !snapHostId || snapHostId === expectedHostId) {
           prequelText = normalizeText(promptSnap.prequel?.text);
           promptRecallText = normalizeText(promptSnap.recall?.text);
         }
