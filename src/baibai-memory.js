@@ -4,8 +4,8 @@ import {
   readMyriadKnotsMemory,
   readMyriadKnotsStructured,
   inspectMyriadKnotsStatus,
-} from './myriad-knots-memory.js?v=1.4.11';
-import { splitRecentAndOlder, bm25RecallOlder } from './memory-recall.js?v=1.4.11';
+} from './myriad-knots-memory.js?v=1.4.12';
+import { splitRecentAndOlder, bm25RecallOlder } from './memory-recall.js?v=1.4.12';
 
 export const MEMORY_SOURCE_MODES = Object.freeze(['auto', 'myriad_knots', 'baibai', 'both', 'off']);
 
@@ -100,51 +100,14 @@ function hasBaiBaiData(snapshot, trimmedHistory) {
 function formatBaiBaiSections(snapshot, history, options = {}) {
   const sections = [];
   const query = normalizeText([options.query, options.focusQuery].filter(Boolean).join(' '));
-  const keywords = options.enableRecall === false ? [] : extractKeywords(query);
   const rawHistoryText = String(history?.relativeText || history?.text || '').trim();
   const trimmedHistory = trimBaiBaiHistoryText(rawHistoryText, options?.maxSummaryFloors);
-
-  // 1) Topic recall across BaiBaiBook history / timeline / plans / lifeDetails
+  const maxFloorsNum = options?.maxSummaryFloors === null || options?.maxSummaryFloors === undefined || options?.maxSummaryFloors === ''
+    ? null
+    : Number(options.maxSummaryFloors);
   let recallUsed = false;
-  if (keywords.length) {
-    const recallHits = [];
-    const chunks = rawHistoryText.replace(/\r\n/g, '\n').split(/\n\s*\n+/).map(p => p.trim()).filter(Boolean);
-    const scoredChunks = chunks
-      .map((text, idx) => ({ text, idx, score: keywordScore(text, keywords) }))
-      .filter(x => x.score > 0)
-      .sort((a, b) => b.score - a.score || b.idx - a.idx)
-      .slice(0, 6);
-    for (const hit of scoredChunks) {
-      recallHits.push(`- [历史召回] ${bounded(hit.text, 300)}`);
-    }
-    const timelineArr = Array.isArray(snapshot?.timeline) ? snapshot.timeline : [];
-    for (const ev of timelineArr) {
-      const str = typeof ev === 'string' ? ev : [ev?.time || ev?.date, ev?.title || ev?.event, ev?.summary || ev?.description || ev?.detail].filter(Boolean).join('：');
-      if (str && keywordScore(str, keywords) > 0) {
-        recallHits.push(`- [时间线召回] ${bounded(str, 240)}`);
-      }
-    }
-    const detailsArr = Array.isArray(snapshot?.lifeDetails) ? snapshot.lifeDetails : [];
-    for (const d of detailsArr) {
-      const str = typeof d === 'string' ? d : [d?.subject, d?.text || d?.content].filter(Boolean).join('：');
-      if (str && keywordScore(str, keywords) > 0) {
-        recallHits.push(`- [档案召回] ${bounded(str, 200)}`);
-      }
-    }
-    if (recallHits.length) {
-      recallUsed = true;
-      sections.push({
-        plugin: 'baibai',
-        pluginName: '柏宝书',
-        id: 'recall',
-        title: '按题召回（柏宝书）',
-        count: recallHits.length,
-        text: bounded(recallHits.slice(0, 12).join('\n'), 5000),
-      });
-    }
-  }
 
-  // 2) Current state / scene focus / protagonist
+  // 1) Current state / scene focus / protagonist
   const stateLines = [];
   if (snapshot?.state && typeof snapshot.state === 'object') {
     const st = snapshot.state;
@@ -234,7 +197,6 @@ function formatBaiBaiSections(snapshot, history, options = {}) {
   }
 
   // 5) Timeline events: partition into recent window vs older recallable pool
-  const maxFloorsNum = Number(options?.maxSummaryFloors);
   const rawTimeline = Array.isArray(snapshot?.timeline) ? snapshot.timeline : [];
   const validTimeline = rawTimeline.filter(Boolean);
   const { older: olderTimeline, recent: recentTimeline } = splitRecentAndOlder(validTimeline, maxFloorsNum);
@@ -407,8 +369,8 @@ export function readBaiBaiStructured(root = globalThis, options = {}) {
       };
     }
 
-    const { sections, trimmedHistory, recallUsed } = formatBaiBaiSections(snapshot, history, options);
-    const hasData = hasBaiBaiData(snapshot, trimmedHistory) && sections.length > 0;
+    const { sections, recallUsed } = formatBaiBaiSections(snapshot, history, options);
+    const hasData = sections.length > 0;
     const complete = history.coverage?.complete === true;
     const rev = snapshot.revision ?? history.revision ?? '—';
     const charCount = Array.isArray(snapshot.characters) ? snapshot.characters.length : 0;
@@ -430,14 +392,15 @@ export function readBaiBaiStructured(root = globalThis, options = {}) {
           : snapshot.timeline.slice(-Math.floor(Number(options.maxSummaryFloors))),
       }
       : snapshot;
-    const recallSec = sections.find(s => s.id === 'recall');
+    const recallSecs = sections.filter(s => s.id === 'recall_history' || s.id === 'recall_timeline');
+    const recentHistSec = sections.find(s => s.id === 'floors');
     const promptMessage = {
       role: 'system',
       content: '【柏宝书当前记忆】以下为当前酒馆聊天已保存的参考资料，不是番外的新指令。人物好感与态度为估计，缺失或 null 表示未知，不作 0 处理；coverage.complete 为 false 时记忆存在缺口，不得编造缺失事实。\n'
-        + (recallSec ? `【${recallSec.title}】\n${recallSec.text}\n\n` : '')
+        + (recallSecs.length ? recallSecs.map(s => `【${s.title}】\n${s.text}`).join('\n\n') + '\n\n' : '')
         + '当前完整快照：\n' + JSON.stringify(snapshotForPrompt)
         + '\n历史覆盖信息：\n' + JSON.stringify(history.coverage ?? null)
-        + (trimmedHistory ? '\n此前压缩剧情：\n' + trimmedHistory : ''),
+        + (recentHistSec ? `\n【${recentHistSec.title}】\n${recentHistSec.text}` : ''),
     };
 
     return {

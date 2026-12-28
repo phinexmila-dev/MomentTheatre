@@ -1,9 +1,9 @@
-import { ServerLibrary } from './sync-remote.js?v=1.4.11';
-import { clone, id } from './model.js?v=1.4.11';
-import { mountExtensionPanel } from './extension-panel.js?v=1.4.11';
-import { mountWandEntry } from './wand-entry.js?v=1.4.11';
-import { normalizeRegexRules, stripDefaultFilters } from './preset-regex.js?v=1.4.11';
-import { normalizeMemoryInjectConfig } from './prompt.js?v=1.4.11';
+import { ServerLibrary } from './sync-remote.js?v=1.4.12';
+import { clone, id } from './model.js?v=1.4.12';
+import { mountExtensionPanel } from './extension-panel.js?v=1.4.12';
+import { mountWandEntry } from './wand-entry.js?v=1.4.12';
+import { normalizeRegexRules, stripDefaultFilters } from './preset-regex.js?v=1.4.12';
+import { normalizeMemoryInjectConfig } from './prompt.js?v=1.4.12';
 import {
   readBaiBaiMemory,
   inspectBaiBaiStatus,
@@ -12,7 +12,7 @@ import {
   inspectPluginMemoryStatus,
   hasInjectedPluginMemory,
   normalizeMemorySource,
-} from './baibai-memory.js?v=1.4.11';
+} from './baibai-memory.js?v=1.4.12';
 import {
   executeWithAutoRetry,
   createMainChatAutoRetryBridge,
@@ -20,7 +20,7 @@ import {
   clearAutoRetryLogs,
   getAutoRetryRuntimeState,
   forceStopAutoRetry,
-} from './auto-retry.js?v=1.4.11';
+} from './auto-retry.js?v=1.4.12';
 
 export function normalizeEndpoint(value) {
   let url;
@@ -345,7 +345,7 @@ export class TavernHost {
     const originalWarnings = Array.isArray(messages?.warnings) ? [...messages.warnings] : [];
     const memorySource = normalizeMemorySource(settings);
     let memory = null;
-    if (!isConnectionTest && memorySource !== 'off' && !hasInjectedPluginMemory(messages)) {
+    if (!isShortTask && memorySource !== 'off' && !hasInjectedPluginMemory(messages)) {
       const userMsgs = (Array.isArray(messages) ? messages : [])
         .filter(m => m?.role === 'user' && typeof m.content === 'string' && m.content.trim())
         .map(m => m.content.trim());
@@ -419,11 +419,14 @@ export class TavernHost {
           });
           payload.type = genType;
         }
+        const memIdx = messages.findIndex(x => typeof x?.content === 'string' && (x.content.includes('【千千结当前记忆】') || x.content.includes('【柏宝书当前记忆】')));
         const logEntry = {
           id: id(),
           time: Date.now(),
           stage: attempt > 0 ? `${stage} (重roll #${attempt})` : stage,
           apiMode: settings.apiMode,
+          generationType: genType,
+          memoryPlacement: memIdx >= 0 ? `#${memIdx + 1}/${messages.length} (${messages[memIdx].role})` : '无记忆',
           model: payload.model || settings.model || '',
           rawMessages: clone(messages),
           warnings: Array.isArray(messages?.warnings) ? [...messages.warnings] : [],
