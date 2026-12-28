@@ -1,10 +1,10 @@
-import { parsePhoneReport, serializePhone, resolveMessageStickers, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.10';
-import { extractTitle } from './story-title.js?v=1.4.10';
-import { cleanHtml, htmlIssue } from './html-work.js?v=1.4.10';
-import { parsePhone } from './reader.js?v=1.4.10';
-import { buildMessages, normalizeMemoryInjectConfig } from './prompt.js?v=1.4.10';
-import { normalizeMemorySource } from './baibai-memory.js?v=1.4.10';
-import { stripDefaultFilters } from './preset-regex.js?v=1.4.10';
+import { parsePhoneReport, serializePhone, resolveMessageStickers, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.11';
+import { extractTitle } from './story-title.js?v=1.4.11';
+import { cleanHtml, htmlIssue } from './html-work.js?v=1.4.11';
+import { parsePhone } from './reader.js?v=1.4.11';
+import { buildMessages, normalizeMemoryInjectConfig } from './prompt.js?v=1.4.11';
+import { normalizeMemorySource } from './baibai-memory.js?v=1.4.11';
+import { stripDefaultFilters } from './preset-regex.js?v=1.4.11';
 
 export function stripNonStoryBlocks(text, customThinkTags = '') {
   return stripDefaultFilters(text, customThinkTags)
@@ -82,11 +82,12 @@ export async function generateChapter({ host, settings, snapshot, story, prompt,
       pluginMemory = structured?.promptMessage || null;
     } catch {}
   }
+  const chapterGenType = (story?.chapters?.length && settings?.continuationGenType === 'continue') ? 'continue' : 'normal';
   if (mode === 'html') {
     const isCont = Boolean(story?.chapters?.length);
-    const messages = buildMessages({ snapshot, prompt, mode, instruction, chapters: story?.chapters || [], summary, promptRegex, pluginMemory, memoryInject });
+    const messages = buildMessages({ snapshot, prompt, mode, instruction, chapters: story?.chapters || [], summary, promptRegex, pluginMemory, memoryInject, generationType: chapterGenType });
     checkInput(messages); signal?.throwIfAborted(); onPhase?.(isCont ? `正在续写第 ${story.chapters.length + 1} 节 HTML…` : '正在生成完整 HTML…');
-    const sourceContent = await host.generate({ messages, settings, snapshot, signal, onPhase, stage: isCont ? `续写第 ${story.chapters.length + 1} 节 HTML` : 'HTML 番外生成', onChunk: raw=>{onSource?.(raw);onChunk?.(cleanHtml(raw));} });
+    const sourceContent = await host.generate({ messages, settings, snapshot, signal, onPhase, generationType: chapterGenType, stage: isCont ? `续写第 ${story.chapters.length + 1} 节 HTML` : 'HTML 番外生成', onChunk: raw=>{onSource?.(raw);onChunk?.(cleanHtml(raw));} });
     onSource?.(sourceContent);
     const content = cleanHtml(sourceContent);
     signal?.throwIfAborted();
@@ -98,7 +99,7 @@ export async function generateChapter({ host, settings, snapshot, story, prompt,
   const unit = mode === 'phone' ? '条' : '字';
   const autoTopUp = settings.autoTopUp === true;
   const thinkTags = settings.thinkTags || '';
-  const base = buildMessages({ snapshot, prompt, mode, instruction, chapters: story?.chapters || [], words: settings.words, targetMessages: target, stickers: settings.stickers, summary, thinkTags, promptRegex, pluginMemory, memoryInject });
+  const base = buildMessages({ snapshot, prompt, mode, instruction, chapters: story?.chapters || [], words: settings.words, targetMessages: target, stickers: settings.stickers, summary, thinkTags, promptRegex, pluginMemory, memoryInject, generationType: chapterGenType });
   onWarnings?.(base.warnings || []);
   let sourceContent = '';
   const names = { character: snapshot?.character?.name, persona: snapshot?.persona?.name };
@@ -127,14 +128,15 @@ export async function generateChapter({ host, settings, snapshot, story, prompt,
         snapshot, prompt, mode, instruction, chapters: story?.chapters || [],
         words: settings.words, targetMessages: target, stickers: settings.stickers,
         summary, thinkTags, priorContent: priorClean, continuePrompt: contPrompt, promptRegex,
-        pluginMemory, memoryInject,
+        pluginMemory, memoryInject, generationType: 'continue',
       });
     } else onPhase?.(settings.stream === false ? '正在等待完整回复…' : '正在生成…');
     checkInput(messages);
     let streamed = '', rawPart;
     const acceptTitle = (parsed, final = false) => { if (!(story?.chapters || []).some(ch => (ch.mode || story.mode) === 'prose') && (!title || final) && parsed.title) { title = parsed.title; onTitle?.(title); } return parsed.content; };
     try {
-      rawPart = await host.generate({ messages, settings, snapshot, signal, onPhase, stage: prior ? `自动补写（第 ${rounds} 轮）` : (story?.chapters?.length ? `续写第 ${story.chapters.length + 1} 节` : '番外生成'), onChunk: part => {
+      const attemptGenType = prior ? 'continue' : chapterGenType;
+      rawPart = await host.generate({ messages, settings, snapshot, signal, onPhase, generationType: attemptGenType, stage: prior ? `自动补写（第 ${rounds} 轮）` : (story?.chapters?.length ? `续写第 ${story.chapters.length + 1} 节` : '番外生成'), onChunk: part => {
         streamed = part;
         const body = acceptTitle(extractTitle(part, mode));
         if (mode === 'prose') {

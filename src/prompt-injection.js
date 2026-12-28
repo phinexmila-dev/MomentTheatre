@@ -1,11 +1,8 @@
 // SillyTavern 1.18.0 PromptManager: relative=0, absolute=1; empty triggers allow all.
-// In MomentTheatre, continuing a story generates a complete new chapter turn rather than
-// mid-sentence completion, so preset prompts configured for 'normal' turns also apply.
+// Strict native trigger semantics: 'normal' matches only 'normal', 'continue' matches only 'continue'.
 export function shouldTrigger(triggers, type) {
   if (!Array.isArray(triggers) || !triggers.length) return true;
-  if (triggers.includes(type)) return true;
-  if (type === 'continue' && triggers.includes('normal')) return true;
-  return false;
+  return triggers.includes(type);
 }
 export function promptRole(role) { return ['system', 'user', 'assistant'].includes(role) ? role : 'system'; }
 export function injectHistory(history, injections) {

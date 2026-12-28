@@ -1,5 +1,5 @@
-import {packAvatars,avatarHash} from './avatar-assets.js?v=1.4.10';
-import {encodeRecords,canonicalEqual,digest} from './storage-records.js?v=1.4.10';
+import {packAvatars,avatarHash} from './avatar-assets.js?v=1.4.11';
+import {encodeRecords,canonicalEqual,digest} from './storage-records.js?v=1.4.11';
 
 // Pure calculations only: run asynchronously on the main thread to avoid WebView Worker hangs.
 export function storageCalculation(kind,value){

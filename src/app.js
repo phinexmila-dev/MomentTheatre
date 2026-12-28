@@ -1,44 +1,44 @@
-import { readStickerFiles, localStickerUrl } from './sticker-files.js?v=1.4.10';
-import { phoneAppearance, avatarUrl, avatarFile, checkAvatarImage } from './phone-appearance.js?v=1.4.10';
-import { libraryBackup, restoreLibraryBackup } from './library-backup.js?v=1.4.10';
-import { limitDraftStories } from './draft-retention.js?v=1.4.10';
-import { readerFullscreen, readingIcon } from './reader-fullscreen.js?v=1.4.10';
-import { USER_AVATAR, CHAR_AVATAR } from './avatar-data.js?v=1.4.10';
-import { installLauncherStyle } from './launcher.js?v=1.4.10';
-import { completionSound } from './completion-sound.js?v=1.4.10';
-import { filterScripts, newScriptDraft, saveScriptDraft, scriptModeLabel, scriptToPrompt, parseTags, parseScriptImport, prepareScriptImport, formatScriptExport } from './scripts.js?v=1.4.10';
-import { migrateStickerCatalogue } from './default-stickers.js?v=1.4.10';
-import { htmlFilterRules } from './html-filters.js?v=1.4.10';
-import { probeConnection } from './connection-test.js?v=1.4.10';
-import { LibrarySync, sharedState, applyShared, equalSync } from './library-sync.js?v=1.4.10';
-import { AutoSync } from './auto-sync.js?v=1.4.10';
-import { readerToken } from './regex-card.js?v=1.4.10';
-import { syncCharacterBooks } from './character-sources.js?v=1.4.10';
-import { ReaderAssets } from './reader-assets.js?v=1.4.10';
-import { defaultRegexSelection, selectedRegexRules, extractThinkingBlocks, parseThinkTagList } from './preset-regex.js?v=1.4.10';
-import { generateTitle } from './story-title.js?v=1.4.10';
-import { parsePhoneReport, serializePhone, safeStickerUrl, editablePhoneText, savePhoneEdit, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.10';
-import { PROSE_PREVIEW_TITLE, PROSE_PREVIEW_CONTENT } from './theme-preview.js?v=1.4.10';
-import { VERSION, modeLabel, clone, id, newStory, appendChapter, snapshotChapterSwipe, invalidateSummaries, removeCategory, filterStories } from './model.js?v=1.4.10';
-import { LibraryStore } from './storage.js?v=1.4.10';
-import { BUILTIN_THEMES, validateTheme, resolveTheme, captureReadingTheme, resolveChapterTheme, removeImportedTheme } from './themes.js?v=1.4.10';
-import { renderReader, buildTypographyCss } from './reader.js?v=1.4.10';
-import { proseDiagnosticText, originalProse } from './prose-diagnostics.js?v=1.4.10';
-import { cleanHtml, htmlIssue, htmlDocument, HTML_SANDBOX } from './html-work.js?v=1.4.10';
-import { PHONE_EXAMPLES } from './phone-examples.js?v=1.4.10';
-import { phoneIcon } from './phone-assets.js?v=1.4.10';
-import { generateChapter, ensureSummaries, contentLength } from './generation.js?v=1.4.10';
-import { buildMessages, normalizeMemoryInjectConfig } from './prompt.js?v=1.4.10';
+import { readStickerFiles, localStickerUrl } from './sticker-files.js?v=1.4.11';
+import { phoneAppearance, avatarUrl, avatarFile, checkAvatarImage } from './phone-appearance.js?v=1.4.11';
+import { libraryBackup, restoreLibraryBackup } from './library-backup.js?v=1.4.11';
+import { limitDraftStories } from './draft-retention.js?v=1.4.11';
+import { readerFullscreen, readingIcon } from './reader-fullscreen.js?v=1.4.11';
+import { USER_AVATAR, CHAR_AVATAR } from './avatar-data.js?v=1.4.11';
+import { installLauncherStyle } from './launcher.js?v=1.4.11';
+import { completionSound } from './completion-sound.js?v=1.4.11';
+import { filterScripts, newScriptDraft, saveScriptDraft, scriptModeLabel, scriptToPrompt, parseTags, parseScriptImport, prepareScriptImport, formatScriptExport } from './scripts.js?v=1.4.11';
+import { migrateStickerCatalogue } from './default-stickers.js?v=1.4.11';
+import { htmlFilterRules } from './html-filters.js?v=1.4.11';
+import { probeConnection } from './connection-test.js?v=1.4.11';
+import { LibrarySync, sharedState, applyShared, equalSync } from './library-sync.js?v=1.4.11';
+import { AutoSync } from './auto-sync.js?v=1.4.11';
+import { readerToken } from './regex-card.js?v=1.4.11';
+import { syncCharacterBooks } from './character-sources.js?v=1.4.11';
+import { ReaderAssets } from './reader-assets.js?v=1.4.11';
+import { defaultRegexSelection, selectedRegexRules, extractThinkingBlocks, parseThinkTagList } from './preset-regex.js?v=1.4.11';
+import { generateTitle } from './story-title.js?v=1.4.11';
+import { parsePhoneReport, serializePhone, safeStickerUrl, editablePhoneText, savePhoneEdit, phoneSourceBlock, captureStickerSnapshot } from './phone-format.js?v=1.4.11';
+import { PROSE_PREVIEW_TITLE, PROSE_PREVIEW_CONTENT } from './theme-preview.js?v=1.4.11';
+import { VERSION, modeLabel, clone, id, newStory, appendChapter, snapshotChapterSwipe, invalidateSummaries, removeCategory, filterStories } from './model.js?v=1.4.11';
+import { LibraryStore } from './storage.js?v=1.4.11';
+import { BUILTIN_THEMES, validateTheme, resolveTheme, captureReadingTheme, resolveChapterTheme, removeImportedTheme } from './themes.js?v=1.4.11';
+import { renderReader, buildTypographyCss } from './reader.js?v=1.4.11';
+import { proseDiagnosticText, originalProse } from './prose-diagnostics.js?v=1.4.11';
+import { cleanHtml, htmlIssue, htmlDocument, HTML_SANDBOX } from './html-work.js?v=1.4.11';
+import { PHONE_EXAMPLES } from './phone-examples.js?v=1.4.11';
+import { phoneIcon } from './phone-assets.js?v=1.4.11';
+import { generateChapter, ensureSummaries, contentLength } from './generation.js?v=1.4.11';
+import { buildMessages, normalizeMemoryInjectConfig } from './prompt.js?v=1.4.11';
 import {
   getAutoRetryLogs,
   clearAutoRetryLogs,
   getAutoRetryRuntimeState,
   forceStopAutoRetry,
-} from './auto-retry.js?v=1.4.10';
-import { errorRecord } from './errors.js?v=1.4.10';
-import { categoryFiles, makeZip, download } from './archive.js?v=1.4.10';
-import { canExportText, storyHtmlFile, storyTextFile } from './story-export.js?v=1.4.10';
-import { normalizeMemorySource } from './baibai-memory.js?v=1.4.10';
+} from './auto-retry.js?v=1.4.11';
+import { errorRecord } from './errors.js?v=1.4.11';
+import { categoryFiles, makeZip, download } from './archive.js?v=1.4.11';
+import { canExportText, storyHtmlFile, storyTextFile } from './story-export.js?v=1.4.11';
+import { normalizeMemorySource } from './baibai-memory.js?v=1.4.11';
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -916,10 +916,20 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
         }, { class: 'section-toggle', 'aria-expanded': continuationOpen });
         toggle.append(chevron()); page.append(toggle);
         const input = el('textarea', { rows: 3, value: story.continuationDraft || '', placeholder: '描述下一节 HTML 篇章的剧情走向、场景或新增交互（支持 Ctrl+Enter 快捷续写）。', disabled: Boolean(task), onInput: e => { story.continuationDraft = e.target.value; scheduleSave(); }, onKeydown: e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !task && !editing) { e.preventDefault(); void run(true); } } });
+        const contGenTypeSelect = el('select', {
+          'aria-label': '新一节生成类型',
+          disabled: Boolean(task),
+          style: 'width:auto;min-width:140px;padding:6px 8px;font-size:12px',
+          onChange: e => { state.settings.continuationGenType = e.target.value; scheduleSave(); },
+        },
+          el('option', { value: 'normal', selected: (state.settings.continuationGenType || 'normal') !== 'continue' }, '新一节：新楼层 (normal)'),
+          el('option', { value: 'continue', selected: state.settings.continuationGenType === 'continue' }, '新一节：续写 (continue)')
+        );
         htmlCont = el('div', { class: 'continuation', hidden: !continuationOpen },
           el('p', { class: 'muted' }, `承接第 ${story.chapters.length} 节，真·续写生成第 ${story.chapters.length + 1} 节独立的 HTML 文档`),
           label('续写要求（选填）', input, '留空则紧接上一节 HTML 剧情自然创作下一节'),
           el('div', { class: 'submit-row' },
+            contGenTypeSelect,
             el('div', { class: 'actions', style: 'margin-top:0' },
               button('预览提示词', () => openPromptViewer('continue'), { class: 'outline' }),
               button(task ? '生成中…' : '开始续写下一节 HTML', () => run(true), { class: 'primary', disabled: Boolean(task) })
@@ -957,10 +967,20 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
           const contAutoTopUp = el('label', { class: 'stream-setting', title: '开启后，字数或消息条数未达目标时将自动多轮补写；关闭后单轮生成即直接完成' }, el('input', { type: 'checkbox', checked: state.settings.autoTopUp === true, disabled: Boolean(task), onChange: e => { state.settings.autoTopUp = e.target.checked; scheduleSave(); render(); } }), el('span', {}, '不足自动补写'));
           const contAutoSummary = el('label', { class: 'stream-setting', title: '开启后，每满 10 节在续写时自动调用 AI 总结前文剧情；关闭后直接携带前文续写，不额外请求总结' }, el('input', { type: 'checkbox', checked: state.settings.autoSummary === true, disabled: Boolean(task), onChange: e => { state.settings.autoSummary = e.target.checked; scheduleSave(); render(); } }), el('span', {}, '自动剧情总结'));
           const contAutoRetry = el('label', { class: 'stream-setting', title: '开启后，遇到 API 报错、断流、空回复或回复过短时将自动重roll重试' }, el('input', { type: 'checkbox', checked: state.settings.autoRetryEnabled !== false, disabled: Boolean(task), onChange: e => { state.settings.autoRetryEnabled = e.target.checked; host.syncSettings?.(state.settings); scheduleSave(); render(); } }), el('span', {}, '失败自动重roll'));
+          const contGenTypeSelect = el('select', {
+            'aria-label': '新一节生成类型',
+            disabled: Boolean(task),
+            style: 'width:auto;min-width:140px;padding:6px 8px;font-size:12px',
+            title: '仅影响「开始续写（新章节）」；字数不足自动补写与顺延尾节始终使用 continue',
+            onChange: e => { state.settings.continuationGenType = e.target.value; scheduleSave(); },
+          },
+            el('option', { value: 'normal', selected: (state.settings.continuationGenType || 'normal') !== 'continue' }, '新一节：新楼层 (normal)'),
+            el('option', { value: 'continue', selected: state.settings.continuationGenType === 'continue' }, '新一节：续写 (continue)')
+          );
           continuation = el('div', { class: 'continuation', hidden: !continuationOpen }, el('p', { class: 'muted' }, `接续第 ${story.chapters.length} 节，生成第 ${story.chapters.length + 1} 节`),
             incompleteBanner,
             label('续写要求（选填）', input, '留空则根据上文自然续写'),
-            el('div', { class: 'submit-row' }, el('fieldset', { class: 'mode-choice', disabled: Boolean(task) }, el('legend', {}, '续写模式'), ['prose','phone'].map(value => el('label', {}, el('input', { type: 'radio', name: 'continuation-mode', value, checked: (story.continuationMode || story.mode) === value, onChange: () => { story.continuationMode = value; scheduleSave(); } }), value === 'prose' ? '正文' : '小手机'))), contAutoTopUp, contAutoSummary, contAutoRetry, el('div', { class: 'actions', style: 'margin-top:0' }, button('预览提示词', () => openPromptViewer('continue'), { class: 'outline' }), button('续写本节（顺延尾节）', () => { chapterIndex = story.chapters.length - 1; if (story.continuationDraft?.trim() && story.chapters.at(-1)) story.chapters.at(-1).instruction = story.continuationDraft.trim(); void run(false, true); }, { class: 'outline', disabled: Boolean(task), title: '不新建章节，直接接着当前最后一节末尾把没写完的内容继续往下写' }), button(task ? '生成中…' : '开始续写（新章节）', () => run(true), { class: 'primary', disabled: Boolean(task) }))));
+            el('div', { class: 'submit-row' }, el('fieldset', { class: 'mode-choice', disabled: Boolean(task) }, el('legend', {}, '续写模式'), ['prose','phone'].map(value => el('label', {}, el('input', { type: 'radio', name: 'continuation-mode', value, checked: (story.continuationMode || story.mode) === value, onChange: () => { story.continuationMode = value; scheduleSave(); } }), value === 'prose' ? '正文' : '小手机'))), contGenTypeSelect, contAutoTopUp, contAutoSummary, contAutoRetry, el('div', { class: 'actions', style: 'margin-top:0' }, button('预览提示词', () => openPromptViewer('continue'), { class: 'outline' }), button('续写本节（顺延尾节）', () => { chapterIndex = story.chapters.length - 1; if (story.continuationDraft?.trim() && story.chapters.at(-1)) story.chapters.at(-1).instruction = story.continuationDraft.trim(); void run(false, true); }, { class: 'outline', disabled: Boolean(task), title: '不新建章节，直接接着当前最后一节末尾把没写完的内容继续往下写' }), button(task ? '生成中…' : '开始续写（新章节）', () => run(true), { class: 'primary', disabled: Boolean(task) }))));
           page.append(continuation);
         }
       }
@@ -2194,6 +2214,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
         });
         bbMem = structured?.promptMessage || null;
       }
+      const previewGenType = (isContinuation && s.continuationGenType === 'continue') ? 'continue' : 'normal';
       const msgs = buildMessages({
         snapshot: snap,
         prompt: promptText,
@@ -2208,8 +2229,10 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
         promptRegex: livePromptRegex,
         pluginMemory: bbMem,
         memoryInject,
+        generationType: previewGenType,
       });
       const rawPayload = {
+        type: previewGenType,
         model: s.apiMode === 'independent' ? (s.model || 'custom-model') : (catalog.mainApi || 'main-api-model'),
         max_tokens: s.maxTokens,
         stream: s.stream !== false,
@@ -2238,6 +2261,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
           model: rawPayload.model,
           mode,
           contextCount: snap?.context?.length || 0,
+          generationType: previewGenType,
           memoryPlacement: memIdx >= 0 ? `#${memIdx + 1}/${msgs.length} (${msgs[memIdx].role} · ${labelMap[memoryInject.position] || memoryInject.position})` : (bbMem ? '未插入' : '无记忆'),
           rawMessages: msgs,
           warnings: Array.isArray(msgs.warnings) ? [...msgs.warnings] : [],
@@ -2330,6 +2354,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
         el('span', {}, `消息数：${rawMsgs.length} 条`),
         el('span', {}, `总字符数：${totalChars.toLocaleString()}（估算约 ${totalTokens.toLocaleString()} tokens）`),
         currentData.contextCount !== undefined ? el('span', {}, `上下文：${currentData.contextCount} 条`) : null,
+        (currentData.generationType || currentData.payload?.type) ? el('span', {}, `请求类型：${currentData.generationType || currentData.payload?.type}`) : null,
         currentData.memoryPlacement ? el('span', {}, `记忆位置：${currentData.memoryPlacement}`) : null,
         snapLabel ? el('span', {}, snapLabel) : null,
         lastUpdatedAt ? el('span', {}, `刷新于 ${new Date(lastUpdatedAt).toLocaleTimeString('zh-CN')}`) : null
@@ -2502,7 +2527,7 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
       const file = e.target.files?.[0]; if (!file) return;
       const incoming = limitDraftStories(await restoreLibraryBackup(file)); incoming.themes = incoming.themes.map(validateTheme);
       // Restoring a different device's backup must never opt this device in.
-      for (const k of ['autoSync', 'autoTopUp', 'autoSummary', 'readBaiBaiMemory', 'memoryPluginSource', 'memoryEnableRecall', 'memorySummaryFloors', 'memoryInjectPosition', 'memoryInjectRole', 'memoryInjectDepth', 'memoryInjectAnchor', 'thinkTags', 'readerFontSize', 'readerLineHeight', 'autoRetryEnabled', 'autoRetryMaxCount', 'autoRetryMinLength', 'autoRetryDelay', 'autoRetryTimeout', 'autoRetryTailEnabled', 'autoRetryTailPattern', 'autoRetryMainChat']) {
+      for (const k of ['autoSync', 'autoTopUp', 'autoSummary', 'readBaiBaiMemory', 'memoryPluginSource', 'memoryEnableRecall', 'memorySummaryFloors', 'memoryInjectPosition', 'memoryInjectRole', 'memoryInjectDepth', 'memoryInjectAnchor', 'continuationGenType', 'thinkTags', 'readerFontSize', 'readerLineHeight', 'autoRetryEnabled', 'autoRetryMaxCount', 'autoRetryMinLength', 'autoRetryDelay', 'autoRetryTimeout', 'autoRetryTailEnabled', 'autoRetryTailPattern', 'autoRetryMainChat']) {
         if (Object.hasOwn(state.settings, k)) incoming.settings[k] = state.settings[k];
         else delete incoming.settings[k];
       }
@@ -2737,7 +2762,14 @@ export async function mount(host, { preview = false, stylesheet = null } = {}) {
         })()),
       el('section', { class: 'settings-group' }, el('h2', {}, '生成参数'),
         el('div', { class: 'parameter-pair' }, settingNumber('目标正文字数', 'words', 100, 100000), settingNumber('目标消息条数', 'targetMessages', 1, 10000)),
-        el('small', { class: 'shared-hint' }, '可自由开关「字数／条数不足时自动补写」：开启时未达目标会自动多轮补足，关闭时单轮生成即直接完成（仍可手动点击「继续补足」）。HTML 不按字数或条数补写。'),
+        el('div', { style: 'margin:8px 0 12px' }, sourceRow('新一节类型', el('select', {
+          'aria-label': '续写新一节时的酒馆请求类型',
+          onChange: e => { update('continuationGenType', e.target.value); render(); },
+        },
+          el('option', { value: 'normal', selected: (s.continuationGenType || 'normal') !== 'continue' }, '新楼层 (normal) · 推荐默认，按酒馆新消息触发'),
+          el('option', { value: 'continue', selected: s.continuationGenType === 'continue' }, '续写模式 (continue) · 严格按酒馆 continue 触发')
+        ))),
+        el('small', { class: 'shared-hint' }, '「新一节类型」仅作用于新开第 N+1 节，严格遵循酒馆原生触发语义（normal 只触发 normal，continue 只触发 continue）；字数不足自动补写与顺延尾节始终固定为 continue。可自由开关「字数／条数不足时自动补写」：开启时未达目标会自动多轮补足，关闭时单轮生成即直接完成。'),
         el('div', { class: 'parameter-pair reply-parameters' }, settingNumber('最大回复token', 'maxTokens', 128, 1000000), el('div', { style: 'display:flex;flex-wrap:wrap;gap:14px;align-items:center' }, el('label', { class: 'stream-setting' }, el('input', { type: 'checkbox', checked: s.stream, onChange: e => update('stream', e.target.checked) }), el('span', {}, '流式传输')), el('label', { class: 'stream-setting' }, el('input', { type: 'checkbox', checked: s.autoTopUp === true, onChange: e => { update('autoTopUp', e.target.checked); render(); } }), el('span', {}, '字数／条数不足时自动补写')), el('label', { class: 'stream-setting' }, el('input', { type: 'checkbox', checked: s.autoSummary === true, onChange: e => { update('autoSummary', e.target.checked); render(); } }), el('span', {}, '每满10节自动总结剧情')))),
         label('思维链标签（用于隐藏正文内思考块并收纳至阅读区顶部折叠栏）', el('input', { value: s.thinkTags || 'thinking, think, cot, chain_of_thought, thought', maxlength: 500, placeholder: '例如：<thinking>, <think>, <cot>, <构思>', onInput: e => update('thinkTags', e.target.value.trim()) }), '支持直接填 <thinking>、<think> 或标签名，多个用逗号分隔；也可在阅读页顶部点击「💭 思维链标签」快捷修改。'),
         el('div', { class: 'actions', style: 'margin-top:8px' }, button('打开提示词查看器', () => openPromptViewer(), { class: 'outline' }))),

@@ -1,9 +1,9 @@
-import { phonePrompt, parsePhoneReport, serializePhone } from './phone-format.js?v=1.4.10';
-import { HTML_PROMPT, HTML_CONTINUE_PROMPT, summarizeHtmlForContext } from './html-work.js?v=1.4.10';
-import { expandPrompt, macroContext } from './prompt-macros.js?v=1.4.10';
-import { shouldTrigger, promptRole, injectHistory } from './prompt-injection.js?v=1.4.10';
-import { stripDefaultFilters, applyPromptRegex } from './preset-regex.js?v=1.4.10';
-import { hasInjectedPluginMemory } from './baibai-memory.js?v=1.4.10';
+import { phonePrompt, parsePhoneReport, serializePhone } from './phone-format.js?v=1.4.11';
+import { HTML_PROMPT, HTML_CONTINUE_PROMPT, summarizeHtmlForContext } from './html-work.js?v=1.4.11';
+import { expandPrompt, macroContext } from './prompt-macros.js?v=1.4.11';
+import { shouldTrigger, promptRole, injectHistory } from './prompt-injection.js?v=1.4.11';
+import { stripDefaultFilters, applyPromptRegex } from './preset-regex.js?v=1.4.11';
+import { hasInjectedPluginMemory } from './baibai-memory.js?v=1.4.11';
 
 const string = value => typeof value === 'string' ? value : '';
 
@@ -90,7 +90,7 @@ export function normalizeMemoryInjectConfig(input = {}) {
   return { position, role, depth, anchorId };
 }
 
-export function buildMessages({ snapshot, prompt, mode, chapters = [], instruction = '', words = 5000, targetMessages = 50, summary = null, stickers = [], allowRetract = false, maxInputChars = Infinity, thinkTags = '', priorContent = '', continuePrompt = '', promptRegex = [], pluginMemory = null, memoryInject = null }) {
+export function buildMessages({ snapshot, prompt, mode, chapters = [], instruction = '', words = 5000, targetMessages = 50, summary = null, stickers = [], allowRetract = false, maxInputChars = Infinity, thinkTags = '', priorContent = '', continuePrompt = '', promptRegex = [], pluginMemory = null, memoryInject = null, generationType: explicitGenType = '' }) {
   if (!snapshot) throw new Error('这篇番外缺少人物资料，请重新选择资料后创建。');
   const macros = macroContext();
   const c = snapshot.character || {}, u = snapshot.persona || {};
@@ -103,7 +103,9 @@ export function buildMessages({ snapshot, prompt, mode, chapters = [], instructi
   const continuation = expand(instruction, snapshot, macros);
   const originalContext = Array.isArray(snapshot.context) ? snapshot.context : [];
   const corpus = [initial, summary?.content || '', ...originalContext.map(m => m.content), ...reference.map(ch => ch.content), continuation].join('\n');
-  const generationType = chapters.length ? 'continue' : 'normal';
+  const generationType = ['normal', 'continue', 'quiet'].includes(explicitGenType)
+    ? explicitGenType
+    : (priorContent && continuePrompt ? 'continue' : 'normal');
   const activePromptRegex = Array.isArray(promptRegex) ? promptRegex : [];
   const entries = selectWorldEntries(snapshot.books, corpus, snapshot, macros, generationType).map(e => (
     activePromptRegex.length

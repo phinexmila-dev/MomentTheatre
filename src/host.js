@@ -1,9 +1,9 @@
-import { ServerLibrary } from './sync-remote.js?v=1.4.10';
-import { clone, id } from './model.js?v=1.4.10';
-import { mountExtensionPanel } from './extension-panel.js?v=1.4.10';
-import { mountWandEntry } from './wand-entry.js?v=1.4.10';
-import { normalizeRegexRules, stripDefaultFilters } from './preset-regex.js?v=1.4.10';
-import { normalizeMemoryInjectConfig } from './prompt.js?v=1.4.10';
+import { ServerLibrary } from './sync-remote.js?v=1.4.11';
+import { clone, id } from './model.js?v=1.4.11';
+import { mountExtensionPanel } from './extension-panel.js?v=1.4.11';
+import { mountWandEntry } from './wand-entry.js?v=1.4.11';
+import { normalizeRegexRules, stripDefaultFilters } from './preset-regex.js?v=1.4.11';
+import { normalizeMemoryInjectConfig } from './prompt.js?v=1.4.11';
 import {
   readBaiBaiMemory,
   inspectBaiBaiStatus,
@@ -12,7 +12,7 @@ import {
   inspectPluginMemoryStatus,
   hasInjectedPluginMemory,
   normalizeMemorySource,
-} from './baibai-memory.js?v=1.4.10';
+} from './baibai-memory.js?v=1.4.11';
 import {
   executeWithAutoRetry,
   createMainChatAutoRetryBridge,
@@ -20,7 +20,7 @@ import {
   clearAutoRetryLogs,
   getAutoRetryRuntimeState,
   forceStopAutoRetry,
-} from './auto-retry.js?v=1.4.10';
+} from './auto-retry.js?v=1.4.11';
 
 export function normalizeEndpoint(value) {
   let url;
@@ -330,7 +330,7 @@ export class TavernHost {
   isMainBusy() {
     return false;
   }
-  async generate({ messages, settings, snapshot, signal, onChunk, onPhase, checkMinLength = true, stage = '番外生成' }) {
+  async generate({ messages, settings, snapshot, signal, onChunk, onPhase, checkMinLength = true, stage = '番外生成', generationType: explicitGenType = '' }) {
     const c = this.getContext(), Service = c.ChatCompletionService;
     if (!Service?.sendRequest || !Service?.presetToGeneratePayload) throw new Error('当前酒馆缺少 ChatCompletionService，请使用 SillyTavern 1.15.0～1.18.x。');
     this.latestSettings = settings || {};
@@ -338,7 +338,9 @@ export class TavernHost {
     const isConnectionTest = /连接测试|测试连接/.test(stage);
     const shouldCheckMin = checkMinLength !== false && !isShortTask;
     const thinkTags = settings?.thinkTags || '';
-    const genType = isShortTask ? 'quiet' : (/续写|补写/.test(stage) ? 'continue' : 'normal');
+    const genType = ['normal', 'continue', 'quiet'].includes(explicitGenType)
+      ? explicitGenType
+      : (isShortTask ? 'quiet' : (/补写/.test(stage) ? 'continue' : (/续写/.test(stage) && settings?.continuationGenType === 'continue' ? 'continue' : 'normal')));
     const effMaxTokens = Number(settings?.maxTokens) === 60000 ? 32768 : (Number(settings?.maxTokens) || 32768);
     const originalWarnings = Array.isArray(messages?.warnings) ? [...messages.warnings] : [];
     const memorySource = normalizeMemorySource(settings);
